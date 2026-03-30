@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>Autogestión - Casa & Huella</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#2e5d43">
+    <link rel="icon" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='%232e5d43'%3E%3Ccircle cx='20' cy='20' r='8'/%3E%3Ccircle cx='44' cy='20' r='8'/%3E%3Ccircle cx='32' cy='12' r='7'/%3E%3Cellipse cx='32' cy='38' rx='18' ry='12'/%3E%3C/g%3E%3C/svg%3E">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* filepath: C:\Aldo\DesarrollosLovar\Casa-Huella\autogestion.html - estilos actualizados */
+        :root{
+          --bg:#121212;
+          --card:#1c1c1c;
+          --muted:#9aa3a0;
+          --accent:#2e5d43;
+          --accent-2:#ffb86b;
+        }
+        body{font-family:Arial,Helvetica,sans-serif;background:var(--bg);margin:0;color:#e6efe8}
+        .container{max-width:1100px;margin:18px auto;padding:0 16px}
+        header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+        header h1{font-size:1.1rem;color:#fff;margin:0;display:flex;align-items:center;gap:10px}
+        .small{font-size:0.9rem;color:var(--muted)}
+        .btn{background:var(--accent);color:#fff;padding:8px 12px;border-radius:8px;border:0;cursor:pointer}
+        .btn.secondary{background:#2a2a2a;color:#ddd;border:1px solid rgba(255,255,255,0.04)}
+        .layout{display:flex;gap:18px;flex-wrap:wrap}
+        .gallery{flex:1 1 600px;background:linear-gradient(180deg,#151515,#111);padding:16px;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,0.6)}
+-        .reports{width:320px;min-width:260px;background:#f5f7f8;padding:12px;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,0.12);color:#222}
++        /* Panel de reportes: fondo claro para mayor legibilidad */
++        .reports{width:320px;min-width:260px;background:#f7f8f9;padding:14px;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,0.08);color:#222}
+        .gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+        .thumb{border-radius:10px;overflow:hidden;position:relative;background:#0b0b0b;border:1px solid rgba(255,255,255,0.03);cursor:pointer;transition:transform .28s ease, box-shadow .28s ease}
+        .thumb img{width:100%;height:120px;object-fit:cover;display:block;transform-origin:center;transition:transform .28s ease}
+        .thumb:hover{transform:translateY(-6px) scale(1.02);box-shadow:0 12px 30px rgba(0,0,0,0.6)}
+        .thumb:hover img{transform:scale(1.08)}
+-        .reports-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+-        /* Cada reporte sobre fondo blanco suave y texto oscuro */
+-        .report-item{padding:10px;border-radius:8px;background:#ffffff;border:1px solid #e6e9ea;color:#222}
+-        .report-item .small{color:#666}
++        .reports-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
++        /* Lista de reportes: fila con icono y nombre (seleccionable) */
++        .report-item{padding:10px;border-radius:8px;background:#ffffff;border:1px solid #e9ecef;color:#222; display:flex;flex-direction:row;align-items:center;gap:12px;cursor:pointer}
++        .report-item:hover{background:#f0f4f5}
++        .report-item i[data-lucide]{width:28px;height:28px;color:#0b66a3;flex:0 0 28px}
++        .report-name{font-weight:600;color:#0e1720}
++        .report-meta{margin-left:auto;font-size:0.85rem;color:#666;flex:0 0 auto}
++        /* mantener preview estilo para modal */
++        .report-item .preview{display:none}
++
++        /* Modal report: fondo claro para lectura */
++        .report-modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.55);display:none;align-items:center;justify-content:center;z-index:10010}
++        .report-modal{background:#fff;color:#111;padding:18px;border-radius:10px;max-width:860px;width:94%;max-height:86vh;overflow:auto;box-shadow:0 16px 50px rgba(0,0,0,0.45)}
++        .report-modal .header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
++        .report-modal .body pre{white-space:pre-wrap;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", monospace;background:#f8f9fa;padding:12px;border-radius:6px;border:1px solid #eef2f4;color:#111}
++        .report-modal .meta{font-size:0.9rem;color:#666;margin-bottom:8px}
+        /* WhatsApp Floating Button */
+        .whatsapp-btn {
+          position: fixed; bottom: 24px; right: 24px; background: #25d366; color: #fff;
+          border-radius: 50%; width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;
+          font-size: 2rem; box-shadow: 0 2px 8px rgba(0,0,0,0.15); z-index: 11001 !important; cursor: pointer;
+          transition: transform 0.2s;
+        }
+        .whatsapp-btn:hover { transform: scale(1.1); }
++
++        /* --- Nuevo: estilos responsivos para el modal de imagen --- */
++        .img-modal-backdrop {
++          position: fixed;
++          inset: 0;
++          display: none;
++          align-items: center;
++          justify-content: center;
++          background: rgba(0,0,0,0.65);
++          z-index: 10020;
++          padding: 18px;
++        }
++        .img-modal {
++          max-width: 100%;
++          max-height: 100%;
++          background: transparent;
++          border-radius: 8px;
++          display: flex;
++          flex-direction: column;
++          gap: 8px;
++          align-items: center;
++          justify-content: center;
++          outline: none;
++        }
++        /* Indicador visual: badge con punto verde titilando */
++        .status-badge{
++          display:inline-flex !important;
++          align-items:center !important;
++          gap:8px;
++          padding:6px 10px;
++          border-radius:999px;
++          background:rgba(255,255,255,0.03);
++          border:1px solid rgba(255,255,255,0.06);
++          color:#e6efe8;
++          font-weight:600;
++          font-size:0.9rem;
++          text-transform:uppercase;
++          letter-spacing:0.6px;
++          z-index: 2;
++        }
++        .status-dot{
++          display:inline-flex !important;
++          width:12px !important;
++          height:12px !important;
++          min-width:12px !important;
++          min-height:12px !important;
++          border-radius:50% !important;
++          background:#28c76f !important; /* color verde */
++          border: 2px solid rgba(255,255,255,0.12) !important;
++          box-shadow:0 0 8px rgba(40,199,111,0.95) !important;
++          margin:0 !important;
++          padding:0 !important;
++        }
++        /* Animación tipo "pulse" (similar a Tailwind animate-pulse) */
++        @keyframes ch-pulse {
++          0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(40,199,111,0.9); }
++          50% { transform: scale(1.08); box-shadow: 0 0 0 8px rgba(40,199,111,0); }
++          100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(40,199,111,0); }
++        }
++        .status-dot.pulse {
++          animation: ch-pulse 1.6s infinite ease-out !important;
++        }
++        /* Asegurar el texto del badge legible */
++        .status-badge .small, .status-badge .status-text {
++          color:#dfe7e3 !important;
++          font-size:0.85rem;
++          font-weight:600;
++        }
++      /* Cambios CSS responsivos: agregar debajo del bloque de variables/estilos actuales */
++      }
++      @media (max-width: 900px) {
++        .container { padding: 0 12px; margin: 12px auto; }
++        header { gap:8px; align-items:flex-start; }
++        header h1 { font-size: 1rem; line-height:1.2; }
++        .small { font-size:0.85rem; }
++
++        /* Layout pasa a columna */
++        .layout { flex-direction: column; gap:12px; }
++        .gallery, .reports { width:100% !important; min-width:0; box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
++        .gallery { padding:12px; border-radius:8px; }
++        .reports { padding:10px; border-radius:8px; }
++
++        /* Grid más compacto en móviles */
++        .gallery-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap:10px; }
++        .thumb img { height:100px; object-fit:cover; }
++
++        /* Sensors apilados */
++        .sensor-row { flex-direction: column; gap:10px; }
++        .sensor-card { min-width: auto; width:100%; display:flex; justify-content:space-between; align-items:center; }
++
++        /* Reportes en lista más compacta */
++        .report-item { padding:8px; gap:10px; }
++        .report-meta { font-size:0.78rem; }
++
++        /* Modales: ocupar más espacio pero con márgenes */
++        .report-modal { max-width: 94%; max-height: 86vh; padding:12px; }
++        .img-modal img { max-width: calc(100vw - 24px); max-height: calc(100vh - 100px); }
++
++        /* WhatsApp botón más pequeño en pantallas pequeñas */
++        .whatsapp-btn { width:44px; height:44px; bottom:14px; right:14px; }
++        .whatsapp-btn svg { width:20px; height:20px; }
++      }
++
++      @media (max-width: 420px) {
++        header h1 { font-size:0.95rem; }
++        .thumb img { height:90px; }
++        .gallery-grid { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap:8px; }
++        .sensor-card { padding:8px; }
++        .report-item { padding:8px 6px; font-size:0.95rem; }
++        .status-badge { padding:6px 8px; font-size:0.78rem; }
++        .status-dot { width:10px; height:10px; min-width:10px; min-height:10px; }
++        .whatsapp-btn { width:40px; height:40px; bottom:12px; right:12px; }
++      }
+    </style>
+    <!-- Lucide icons -->
+    <script src="https://unpkg.com/lucide@0.276.0/dist/lucide.min.js"></script>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>Autogestión - Casa & Huella
+            <span id="logged-email" class="small" style="font-size:0.9rem;color:#666;margin-left:8px;"></span>
+            <span class="status-badge" title="Estado del sistema">
+            <span class="status-dot pulse" aria-hidden="true"></span>
+            <span class="small">SISTEMA ONLINE</span>
+            </span>
+        </h1>
+        <div>
+            <!-- Botón de cerrar sesión: visible, con título y aria; el script existente lo maneja -->
+            <button id="btn-logout" class="btn secondary" style="display:inline-block;" title="Cerrar sesión y volver al inicio" aria-label="Cerrar sesión">Cerrar sesión</button>
+        </div>
+    </header>
+
+    <p class="small">Espacio exclusivo para clientes: aquí podés visualizar y descargar fotos y reportes. Si no estás autenticado, iniciá sesión.</p>
+
+    <!-- Sensor cards: humedad, temperatura, batería -->
+    <div class="sensor-row" id="sensor-row" aria-live="polite"></div>
+
+    <div class="layout" id="main-layout" aria-live="polite">
+        <div class="gallery" id="gallery-panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                <strong>Galería</strong>
+                <div class="small">Descarga las imágenes que necesites</div>
+            </div>
+            <div class="gallery-grid" id="gallery-grid"></div>
+            <div class="gallery-actions" style="margin-top:10px">
+                <button id="btn-refresh" class="btn secondary">Refrescar</button>
+                <button id="btn-download-all" class="btn">Descargar todo (.zip no incluido)</button>
+            </div>
+        </div>
+
+        <aside class="reports" id="reports-panel">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+                <strong>Reportes</strong>
+                <div class="small">Descargar como .txt</div>
+            </div>
+            <div class="reports-list" id="reports-list" style="margin-top:10px"></div>
+        </aside>
+    </div>
+
+    <!-- Se quita la etiqueta "Verificación en servidor:" y no se muestra el email del usuario -->
+    <div class="login-note" id="login-note"><span id="auth-state" style="display:none"></span></div>
+
+    <!-- Debug: servidor (muestra status/texto si list-client-files falla) -->
+    <div id="server-debug" style="margin-top:12px;padding:10px;border-radius:8px;background:#fff;border:1px solid #eee;display:none;color:#333;font-size:0.9rem;"></div>
+
+    <!-- Si no se detecta carpeta del cliente, pedir email para acceder en modo local -->
+    <!-- <div id="no-folder" style="margin-top:12px;padding:12px;border-radius:8px;background:#fff;border:1px solid #eee;display:none;color:#333;font-size:0.95rem;">
+      <strong>No se detectó carpeta del cliente.</strong>
+      <p style="margin:6px 0;">Si sos cliente, ingresá tu email para acceder a tu espacio (esto creará una carpeta local derivada del email).</p>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input id="no-folder-email" type="email" placeholder="tu@dominio.com" style="padding:8px;border:1px solid #ddd;border-radius:6px;flex:1;">
+        <button id="no-folder-apply" class="btn" style="white-space:nowrap;padding:8px 12px;">Acceder</button>
+      </div>
+      <div class="small" style="margin-top:8px;color:#666;">Alternativamente, iniciá sesión con el botón "Ingresar".</div>
+    </div> -->
+</div>
+
+<!-- Nuevo: Visor de imagen (modal) -->
+<div id="image-modal" class="img-modal-backdrop" aria-hidden="true" role="dialog">
+  <div class="img-modal" role="document" aria-live="polite">
+    <button id="image-modal-close" class="close-btn" aria-label="Cerrar">Cerrar ×</button>
+    <img id="image-modal-img" src="" alt="">
+    <div id="image-modal-caption" class="caption"></div>
+  </div>
+</div>
+
+<!-- Nuevo: Modal de reporte -->
+<div id="report-modal" class="report-modal-backdrop" aria-hidden="true" role="dialog">
+  <div class="report-modal" role="document" aria-live="polite">
+    <div class="header">
+      <div>
+        <strong id="report-modal-title">Reporte</strong>
+        <div id="report-modal-meta" class="meta"></div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <a id="report-modal-download" class="download" href="#" target="_blank" rel="noopener" style="display:none">Descargar</a>
+        <button id="report-modal-close" class="btn secondary" aria-label="Cerrar">Cerrar</button>
+      </div>
+    </div>
+    <div class="body">
+      <pre id="report-modal-body" class="preview">(Cargando...)</pre>
+    </div>
+  </div>
+</div>
+
+<!-- WhatsApp Floating Button -->
+<a href="https://wa.me/5493513256711" class="whatsapp-btn" target="_blank" aria-label="WhatsApp">
+    <i class="fa-brands fa-whatsapp"></i>
+</a>
+<a href="https://wa.me/5493513256711" class="whatsapp-btn" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Casa & Huella" title="WhatsApp Casa & Huella">
+  <!-- Inline SVG WhatsApp -->
+  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" role="img">
+    <path fill="#ffffff" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.472-.149-.672.15-.198.297-.768.966-.942 1.164-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.447-.52.149-.173.198-.298.298-.497.099-.198.05-.372-.025-.521-.074-.148-.672-1.612-.92-2.206-.242-.579-.487-.5-.672-.51l-.573-.01c-.198 0-.52.074-.793.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.096 3.2 5.076 4.487 0 0 .252.106.452.159.198.054.397.046.546.028.173-.02 1.758-.718 2.006-1.413.248-.695.248-1.29.173-1.413-.074-.122-.272-.198-.57-.347z"/>
+    <path fill="#ffffff" d="M12.004 2C6.477 2 2 6.477 2 12.005c0 1.996.52 3.856 1.427 5.505L2 22l4.69-1.226A9.99 9.99 0 0 0 12.004 22C17.53 22 22 17.523 22 12.005S17.53 2 12.004 2zm0 18.05c-1.48 0-2.93-.397-4.22-1.146l-.302-.172-2.786.728.742-2.713-.197-.308A7.998 7.998 0 0 1 4 12.005C4 7.584 7.582 4 12.004 4S20 7.584 20 12.005 16.426 20.05 12.004 20.05z"/>
+  </svg>
+</a>
+
+<script>
+(function(){
+  const PHOTOS_KEY = 'ch_photos';
+  const REPORTS_KEY = 'ch_reports';
+
+  const galleryGrid = document.getElementById('gallery-grid');
+  const reportsList = document.getElementById('reports-list');
+  const authState = document.getElementById('auth-state');
+  const btnLogout = document.getElementById('btn-logout');
+  const btnRefresh = document.getElementById('btn-refresh');
+
+  function loadJSON(k, fallback){ try{ const v = JSON.parse(localStorage.getItem(k)); return v||fallback }catch(e){ return fallback } }
+  function saveJSON(k,v){ localStorage.setItem(k, JSON.stringify(v)) }
+
+  // Obtiene carpeta desde sesión (auth-verify) o desde localStorage ch_user
+  async function getFolderFromServerOrLocal() {
+    // 1) Preferir folder local / URL para evitar depender de sesión que puede fallar
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.has('folder')) {
+      console.debug('getFolder: folder from URL param:', urlParams.get('folder'));
+      return urlParams.get('folder');
+    }
+    const u = loadJSON('ch_user', null);
+    if (u && u.folder) {
+      console.debug('getFolder: folder from local ch_user.folder:', u.folder);
+      return u.folder;
+    }
+    if (u && u.email) {
+      const f = (u.email || '').replace(/[@.]/g,'-').toLowerCase();
+      console.debug('getFolder: folder derived from local email:', f);
+      return f;
+    }
+    // 2) Intentar obtener carpeta desde sesión en servidor (si existe)
+    try {
+      const resp = await fetch('auth-verify.php', { method: 'GET', credentials: 'include', cache: 'no-store' });
+      if (resp.ok) {
+        const j = await resp.json().catch(()=>null);
+        if (j && j.success && j.user && j.user.folder) {
+          console.debug('getFolder: folder from server session:', j.user.folder);
+          return j.user.folder;
+        }
+      } else {
+        console.debug('getFolder: auth-verify returned status', resp.status);
+      }
+    } catch (e) {
+      console.debug('getFolder: auth-verify failed', e);
+    }
+    return null;
+  }
+
+  // Igual que en admin.html: obtener JSON directo desde list-client-files.php
+  async function fetchClientFiles(folder) {
+    if (!folder) return { ok:false, error:'No folder provided' };
+    const url = 'list-client-files.php?folder=' + encodeURIComponent(folder);
+    console.debug('fetchClientFiles: requesting', url);
+    try {
+      // usar include para asegurarnos de enviar cookies de sesión si existen
+      const resp = await fetch(url, { method:'GET', credentials:'include', cache: 'no-store' });
+      const text = await resp.text().catch(()=>null);
+      let json = null;
+      try { json = text ? JSON.parse(text) : null; } catch(e) { json = null; console.warn('fetchClientFiles: JSON parse error', e); }
+      console.debug('fetchClientFiles: status=', resp.status, 'json_ok=', !!(json && json.success));
+      return { ok: !!(resp.ok && json && json.success), status: resp.status, text: text, json: json, url: resp.url };
+    } catch (e) {
+      console.error('fetchClientFiles error:', e);
+      return { ok:false, error: String(e) };
+    }
+  }
+
+  // Intentar obtener un preview remoto (primeros bytes) si el backend no lo incluyó
+  async function fetchReportPreviewIfEmpty(report) {
+    if (!report || report.preview) return report.preview || '';
+    if (!report.url) return '';
+    try {
+      const resp = await fetch(report.url, { method: 'GET', credentials: 'same-origin', cache: 'no-store' });
+      if (!resp.ok) return '';
+      const text = await resp.text();
+      const preview = (text || '').replace(/\s+/g,' ').trim().slice(0, 1024);
+      return preview;
+    } catch (e) {
+      console.warn('No se pudo obtener preview remoto para', report.url, e);
+      return '';
+    }
+  }
+
+  // Reemplazo: renderRemoteGallery ahora muestra miniaturas con efecto zoom
+  // filepath: C:\Aldo\DesarrollosLovar\Casa-Huella\autogestion.html - JS cambios
+  function renderRemoteGallery(photos){
+    galleryGrid.innerHTML = '';
+    if (!photos || !photos.length) { galleryGrid.innerHTML = '<div class="small">No hay fotos disponibles.</div>'; return; }
+    const grid = document.createElement('div'); grid.className = 'gallery-grid';
+    photos.forEach(p=>{
+      const t = document.createElement('div'); t.className = 'thumb';
+      const img = document.createElement('img'); img.src = p.url || p.data || ''; img.alt = p.name || '';
+      img.loading = 'lazy';
+      img.onerror = function(){ this.style.opacity = 0.6; };
+      t.appendChild(img);
+      t.addEventListener('click', function(e){
+        e.preventDefault();
+        openImageModal(p.url || p.data, p.name || '');
+      });
+      grid.appendChild(t);
+    });
+    galleryGrid.appendChild(grid);
+    // reemplazar iconos lucide si hay
+    try { if (window.lucide) lucide.replace(); } catch(e){}
+  }
+
+  // NUEVO: renderSensors - toma datos de localStorage ch_sensors o usa valores por defecto
+  function renderSensors(){
+    const container = document.getElementById('sensor-row');
+    if (!container) return;
+    container.innerHTML = '';
+    let sensors = loadJSON('ch_sensors', null);
+    if (!sensors) {
+      // valores de ejemplo si no hay datos reales
+      sensors = {
+        humidity: Math.round(60 + Math.random()*20), // %
+        temperature: Math.round(20 + Math.random()*6), // °C
+        battery: Math.round(60 + Math.random()*30) // %
+      };
+    }
+    // helper para crear card
+    function makeCard(iconName, title, value, color){
+      const card = document.createElement('div'); card.className='sensor-card';
+      const iconWrap = document.createElement('div'); iconWrap.className='sensor-icon';
+      // lucide icon placeholder
+      const svg = document.createElement('i'); svg.setAttribute('data-lucide', iconName);
+      iconWrap.appendChild(svg);
+      const body = document.createElement('div'); body.className='sensor-body';
+      const t = document.createElement('div'); t.className='sensor-title'; t.textContent = title;
+      const v = document.createElement('div'); v.className='sensor-value'; v.textContent = value + (title==='Temperatura' ? '°C' : '%');
+      body.appendChild(t); body.appendChild(v);
+      // progress circular (conic-gradient)
+      const circular = document.createElement('div'); circular.className='circular smalltxt';
+      // compute degree
+      const pct = Math.max(0, Math.min(100, value));
+      const deg = (pct/100) * 360;
+      circular.style.background = `conic-gradient(${color} ${deg}deg, rgba(255,255,255,0.06) ${deg}deg)`;
+      circular.textContent = pct + '%';
+      card.appendChild(iconWrap);
+      card.appendChild(body);
+      card.appendChild(circular);
+      return card;
+    }
+    container.appendChild(makeCard('droplet', 'Humedad', sensors.humidity, '#2ecc71'));
+    container.appendChild(makeCard('thermometer', 'Temperatura', sensors.temperature, sensors.temperature >= 30 ? '#ff6b6b' : '#ffd166'));
+    container.appendChild(makeCard('battery', 'Batería', sensors.battery, sensors.battery >= 40 ? '#7be495' : '#ffb86b'));
+    try { if (window.lucide) lucide.replace(); } catch(e){}
+  }
+
+  // Modal image viewer functions
+  const imageModal = document.getElementById('image-modal');
+  const imageModalImg = document.getElementById('image-modal-img');
+  const imageModalCaption = document.getElementById('image-modal-caption');
+  const imageModalClose = document.getElementById('image-modal-close');
+
+  // handler variable para resize
+  let _modalResizeHandler = null;
+
+  function applyModalSizing(){
+    if (!imageModalImg) return;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const marginW = vw <= 480 ? Math.round(vw * 0.08) : Math.round(vw * 0.2); // 8% mobile, 20% desktop
+    const maxW = Math.max(200, vw - marginW);
+    const maxH = Math.max(160, vh - 140); // dejar espacio para controles/caption
+    imageModalImg.style.maxWidth = maxW + 'px';
+    imageModalImg.style.maxHeight = maxH + 'px';
+  }
+
+  function openImageModal(src, caption){
+    try {
+      if (!src || !imageModal || !imageModalImg) return;
+      // set src primero para que onload dispare y podamos ajustar medidas
+      imageModalImg.src = src;
+      imageModalImg.alt = caption || '';
+      imageModalCaption.textContent = caption || '';
+      // aplicar sizing inicial y al cargar la imagen
+      applyModalSizing();
+      // asegurar que si el usuario redimensiona, el modal se adapta
+      _modalResizeHandler = function(){ applyModalSizing(); };
+      window.addEventListener('resize', _modalResizeHandler);
+      // mostrar modal
+      imageModal.style.display = 'flex';
+      imageModal.setAttribute('aria-hidden','false');
+      // cuando la imagen cargue, reajustar y enfocar botón cerrar
+      imageModalImg.onload = function(){
+        applyModalSizing();
+        try { if (imageModalClose && typeof imageModalClose.focus === 'function') imageModalClose.focus(); } catch(e){}
+      };
+      imageModalImg.onerror = function(){
+        // si falla la carga, cerrar modal y loguear
+        console.warn('openImageModal: error cargando imagen', src);
+        closeImageModal();
+      };
+    } catch (err) {
+      console.warn('openImageModal: fallo', err);
+    }
+  }
+
+  function closeImageModal(){
+    try {
+      if (!imageModal) return;
+      imageModal.style.display = 'none';
+      imageModal.setAttribute('aria-hidden','true');
+      if (imageModalImg) {
+        imageModalImg.src = '';
+        imageModalImg.onload = null;
+        imageModalImg.onerror = null;
+        imageModalImg.style.maxWidth = '';
+        imageModalImg.style.maxHeight = '';
+      }
+      if (imageModalCaption) imageModalCaption.textContent = '';
+      if (_modalResizeHandler) {
+        window.removeEventListener('resize', _modalResizeHandler);
+        _modalResizeHandler = null;
+      }
+    } catch(e){
+      console.warn('closeImageModal error', e);
+    }
+  }
+
+  // close handlers
+  if (imageModalClose) imageModalClose.addEventListener('click', closeImageModal);
+  // click outside to close
+  if (imageModal) imageModal.addEventListener('click', function(ev){
+    if (ev.target === imageModal) closeImageModal();
+  });
+  // ESC to close
+  document.addEventListener('keydown', function(ev){
+    if (ev.key === 'Escape') closeImageModal();
+  });
+
+  // Verifica auth (server or local) y actualiza UI
+  async function checkAuthUI(){
+    const loggedEl = document.getElementById('logged-email');
+    try {
+      const resp = await fetch('auth-verify.php', { method: 'GET', credentials: 'include', cache: 'no-store' });
+      if (resp.ok) {
+        const json = await resp.json().catch(()=>null);
+        if (json && json.success && json.user) {
+          if (authState) authState.textContent = ''; // no mostrar email ni texto adicional
+          btnLogout.style.display = 'inline-block';
+          if (loggedEl) loggedEl.textContent = (json.user.email || '');
+          return { server:true, user: json.user };
+        }
+      }
+    } catch(e){
+      // fallo de red o endpoint no disponible -> seguimos a fallback
+    }
+    const u = loadJSON('ch_user', null);
+    if (u && u.email) {
+      if (authState) authState.textContent = ''; // no mostrar email ni texto adicional
+      btnLogout.style.display = 'inline-block';
+      if (loggedEl) loggedEl.textContent = (u.email || '');
+      return { local:true, user: u };
+    }
+    // No autenticado: ocultar boton logout para evitar confusión
+    btnLogout.style.display = 'none';
+    if (loggedEl) loggedEl.textContent = '';
+    return null;
+  }
+
+  // renderClientArea ahora intenta verificar sesión en servidor y cae en fallback localStorage
+  async function renderClientArea(){
+    const debugEl = document.getElementById('server-debug');
+    const loggedEl = document.getElementById('logged-email');
+    try {
+      // determinar folder: preferir param URL/localStorage, luego sesión servidor
+      let folder = null;
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.has('folder')) folder = urlParams.get('folder');
+      const localUser = loadJSON('ch_user', null);
+      if (!folder && localUser && localUser.folder) folder = localUser.folder;
+
+      // intentar verificar sesión para mostrar botón logout y, si no tenemos folder, tomar de la sesión
+      let serverUser = null;
+      try {
+        const resp = await fetch('auth-verify.php', { method: 'GET', credentials: 'include', cache: 'no-store' });
+        const txt = await resp.text().catch(()=>null);
+        let j = null;
+        try { j = txt ? JSON.parse(txt) : null; } catch(e){ j = null; }
+        if (resp.ok && j && j.success && j.user) {
+          serverUser = j.user;
+          btnLogout.style.display = 'inline-block';
+          if (loggedEl) loggedEl.textContent = (serverUser.email || '');
+          // si no teníamos folder, tomar el de la sesión
+          if (!folder && serverUser.folder) folder = serverUser.folder;
+        } else {
+          btnLogout.style.display = 'inline-block'; // permitir cerrar sesión local también
+        }
+        // si pedimos debug (debug_auth=1) mostramos respuesta cruda
+        if (urlParams.get('debug_auth') === '1' && debugEl) {
+          debugEl.style.display = 'block';
+          let html = '<strong>auth-verify.php</strong><div>HTTP: ' + (resp.status || '(sin status)') + '</div>';
+          html += '<pre style="white-space:pre-wrap;background:#f4f4f4;padding:8px;border-radius:6px;">' + escapeHtml(txt || '(vacío)') + '</pre>';
+          debugEl.innerHTML = html;
+        }
+      } catch (e) {
+        console.debug('auth-verify no disponible o falla:', e);
+      }
+
+      // ahora asegurarnos de tener folder para pedir list-client-files.php
+      if (!folder) {
+        // intentar derivar folder desde localUser.email si existe
+        if (localUser && localUser.email) folder = (localUser.email || '').replace(/[@.]/g,'-').toLowerCase();
+      }
+
+      if (!folder) {
+        // nada que listar; mostrar fallback local y terminar
+        if (debugEl) {
+          debugEl.style.display = 'block';
+          debugEl.innerHTML = '<strong>No se detectó carpeta (folder)</strong><div>Agregá ?folder=&lt;nombre&gt; a la URL, guardá ch_user en localStorage o logueá para que la sesión aporte folder.</div>';
+        }
+        renderLocal(null);
+        return;
+      }
+
+      console.debug('renderClientArea: usando folder=', folder);
+      // llamar al endpoint que lista archivos (siempre intentarlo)
+      const result = await fetchClientFiles(folder);
+      if (result && result.ok && result.json) {
+        // mostrar datos remotos
+        renderRemoteGallery(result.json.photos || []);
+        renderRemoteReports(result.json.reports || []);
+        // limpiar debug si existía
+        if (debugEl) { debugEl.style.display = 'none'; debugEl.textContent = ''; }
+        return;
+      }
+
+      // Si llegamos acá, el listado remoto falló: mostrar diagnóstico y fallback local
+      console.warn('renderClientArea: list-client-files no devolvió datos válidos', result);
+      if (debugEl) {
+        debugEl.style.display = 'block';
+        let html = '<strong>list-client-files.php no devolvió datos válidos</strong>';
+        if (result && result.status) html += '<div>HTTP status: ' + result.status + '</div>';
+        if (result && result.error) html += '<div>Error fetch: ' + escapeHtml(String(result.error)) + '</div>';
+        if (result && typeof result.text === 'string') html += '<div style="margin-top:8px;"><strong>Respuesta cruda:</strong><pre style="white-space:pre-wrap;background:#f4f4f4;padding:8px;border-radius:6px;">' + escapeHtml(result.text || '(vacío)') + '</pre></div>';
+        if (result && result.json && result.json.debug) html += '<div style="margin-top:8px;"><strong>Debug servidor:</strong><pre style="white-space:pre-wrap;background:#fff6e6;padding:8px;border-radius:6px;">' + escapeHtml(JSON.stringify(result.json.debug, null, 2)) + '</pre></div>';
+        else html += '<div style="margin-top:8px;color:#666"><em>Revisá el log list-client-files.log en el servidor.</em></div>';
+        debugEl.innerHTML = html;
+      }
+
+      // fallback local para no bloquear la UI
+      renderLocal(folder);
+      return;
+    } catch (e) {
+      console.error('renderClientArea: error inesperado', e);
+      // intento fallback: render local sin folder
+      renderLocal(null);
+      const debugEl2 = document.getElementById('server-debug');
+      if (debugEl2) { debugEl2.style.display='block'; debugEl2.textContent = 'Error inesperado en cliente: ' + String(e); }
+    }
+  }
+
+  // Inicialización: verificar carpeta y cargar desde servidor si es posible
+  async function init(){
+    // init se ha simplificado: delega al flujo robusto de renderClientArea()
+    // para garantizar que siempre se intente invocar list-client-files.php
+    try {
+      // actualizar visibilidad de UI según sesión/local antes del renderizado
+      await checkAuthUI().catch(()=>{});
+      await renderClientArea();
+    } catch (err) {
+      console.error('init: error inesperado', err);
+      // asegurar que la UI muestre algo útil en caso de fallo
+      try { renderLocal(null); } catch(e){ console.warn('init fallback failed', e); }
+      const debugEl = document.getElementById('server-debug');
+      //if (debugEl) {
+      //  debugEl.style.display = 'block';
+      //  debugEl.textContent = 'Error inesperado durante inicialización: ' + String(err);
+      //}
+    }
+  }
+
+  // Ejecutar la inicialización
+  init();
+
+  // --- Asegurar handlers para Cerrar sesión y Refrescar ---
+  if (btnLogout) {
+    // quitar listeners previos para evitar multiples bindings
+    try { btnLogout.replaceWith(btnLogout.cloneNode(true)); } catch(e){}
+    const newLogout = document.getElementById('btn-logout') || btnLogout;
+    newLogout.addEventListener('click', async function(){
+      try { await fetch('logout.php', { method: 'GET', credentials: 'include', cache: 'no-store' }); } catch (e) { console.warn('logout.php no disponible', e); }
+      try { localStorage.removeItem('ch_user'); } catch(e){}
+      // limpiar email mostrado al cerrar sesión
+      const loggedEl = document.getElementById('logged-email');
+      if (loggedEl) loggedEl.textContent = '';
+      window.location.href = 'index.html';
+    });
+  }
+
+  if (btnRefresh) {
+    try { btnRefresh.replaceWith(btnRefresh.cloneNode(true)); } catch(e){}
+    const newRefresh = document.getElementById('btn-refresh') || btnRefresh;
+    newRefresh.addEventListener('click', async function(){
+      try {
+        newRefresh.disabled = true;
+        // forzar recarga del listado siempre
+        await init();
+      } catch(e){
+        console.warn('Error refrescando:', e);
+      } finally {
+        newRefresh.disabled = false;
+      }
+    });
+  }
+
+
+  // helper para escapar HTML en debug/strings
+  function escapeHtml(str){
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g,'&amp;')
+      .replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;')
+      .replace(/'/g,'&#39;');
+  }
+
+  // Render remoto reports: lista simple con icono + nombre (clic abre modal)
+  async function renderRemoteReports(reports){
+    reportsList.innerHTML = '';
+    if (!reports || !reports.length) {
+      reportsList.innerHTML = '<div class="small">No hay reportes disponibles.</div>';
+      return;
+    }
+    for (let i = 0; i < reports.length; i++){
+      const r = reports[i];
+      const item = document.createElement('div');
+      item.className = 'report-item';
+      // icono lucide (paper)
+      const icon = document.createElement('i');
+      icon.setAttribute('data-lucide','file');
+      item.appendChild(icon);
+      // nombre
+      const name = document.createElement('div');
+      name.className = 'report-name';
+      name.textContent = r.name || r.title || 'Reporte';
+      item.appendChild(name);
+      // meta a la derecha (fecha/tamaño)
+      const meta = document.createElement('div');
+      meta.className = 'report-meta';
+      meta.textContent = r.mtime ? new Date(r.mtime).toLocaleString() : (r.size ? (r.size + ' bytes') : '');
+      item.appendChild(meta);
+      // click abre modal con contenido
+      item.addEventListener('click', function(e){
+        openReportModal(r);
+      });
+      reportsList.appendChild(item);
+    }
+    // renderizar iconos lucide
+    try { if (window.lucide) lucide.replace(); } catch(e){ console.warn('lucide.replace error', e); }
+  }
+
+  // Modal handling para reportes
+  const reportModal = document.getElementById('report-modal');
+  const reportModalBody = document.getElementById('report-modal-body');
+  const reportModalTitle = document.getElementById('report-modal-title');
+  const reportModalMeta = document.getElementById('report-modal-meta');
+  const reportModalClose = document.getElementById('report-modal-close');
+  const reportModalDownload = document.getElementById('report-modal-download');
+
+  function closeReportModal(){
+    if (!reportModal) return;
+    reportModal.style.display = 'none';
+    reportModal.setAttribute('aria-hidden','true');
+    reportModalBody.textContent = '';
+    reportModalTitle.textContent = 'Reporte';
+    reportModalMeta.textContent = '';
+    reportModalDownload.style.display = 'none';
+    reportModalDownload.href = '#';
+  }
+
+  reportModalClose && reportModalClose.addEventListener('click', closeReportModal);
+  reportModal && reportModal.addEventListener('click', function(ev){
+    if (ev.target === reportModal) closeReportModal();
+  });
+  document.addEventListener('keydown', function(ev){
+    if (ev.key === 'Escape') closeReportModal();
+  });
+
+  async function openReportModal(r){
+    if (!reportModal) return;
+    try {
+      reportModal.style.display = 'flex';
+      reportModal.setAttribute('aria-hidden','false');
+      reportModalTitle.textContent = r.name || r.title || 'Reporte';
+      reportModalMeta.textContent = r.mtime ? new Date(r.mtime).toLocaleString() : ('Tamaño: ' + (r.size || 'n/a'));
+      reportModalBody.textContent = '(Cargando...)';
+      reportModalBody.style.whiteSpace = 'pre-wrap'; // asegurar preservación de saltos
+      if (r.url) {
+        reportModalDownload.style.display = 'inline-block';
+        reportModalDownload.href = r.url;
+      } else {
+        reportModalDownload.style.display = 'none';
+      }
+
+      // Obtener contenido crudo: usar preview si existe, si no intentar fetch del archivo tal cual
+      let content = '';
+      if (r.preview && String(r.preview).trim()) {
+        // si el backend ya guardó un preview, lo usamos tal cual (crudo)
+        content = String(r.preview);
+      } else if (r.url) {
+        try {
+          const resp = await fetch(r.url, { method:'GET', credentials:'include', cache:'no-store' });
+          if (resp.ok) {
+            // Intentar leer como text; si no es texto, indicar que no es legible como texto
+            const ct = resp.headers.get('content-type') || '';
+            const asText = ct.includes('text') || ct.includes('json') || ct.includes('xml') || ct.includes('plain');
+            if (asText) {
+              content = await resp.text();
+            } else {
+              // intentar leer como text igualmente (fallback), pero avisar si no es text
+              const txt = await resp.text().catch(()=>null);
+              content = txt ? txt : '(Archivo no de texto; no puede mostrarse en el viewer)';
+            }
+          } else {
+            content = '(No se pudo obtener el archivo. HTTP ' + resp.status + ')';
+          }
+        } catch (e) {
+          content = '(Error al obtener el archivo: ' + String(e) + ')';
+        }
+      } else {
+        content = '(Sin preview ni URL disponible)';
+      }
+
+      // Mostrar el contenido EXACTO tal cual en el <pre>
+      reportModalBody.textContent = content;
+    } catch (e) {
+      console.warn('openReportModal error', e);
+      closeReportModal();
+    }
+  }
+
+})();
+</script>
+
+</body>
+</html>

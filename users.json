@@ -1,0 +1,18 @@
+[
+  {
+    "email": "admin@ejemplo.com",
+    "password": "$2y$10$wQpQwQwQwQwQwQwQwQwQeOQwQwQwQwQwQwQwQwQwQwQwQwQwQwQwQwQwQwQwQw",
+    "role": "admin",
+    "folder": "admin-ejemplo-com",
+    "created_at": "2024-06-10T12:00:00Z",
+    "updated_at": "2024-06-10T12:00:00Z"
+  },
+  {
+    "email": "cliente@ejemplo.com",
+    "password": "$2y$10$eQeQeQeQeQeQeQeQeQeQeQeQeQeQeQeQeQeQeQeQeQeQeQeQeQeQeQeQeQeQeQe",
+    "role": "user",
+    "folder": "cliente-ejemplo-com",
+    "created_at": "2024-06-10T12:00:00Z",
+    "updated_at": "2024-06-10T12:00:00Z"
+  }
+]

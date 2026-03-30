@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Disponibilidad — Casa & Huella</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    body{font-family:Arial,Helvetica,sans-serif;margin:0;padding:20px;background:#fff;color:#222}
+    .container{max-width:900px;margin:0 auto}
+    h1{color:#2e5d43;margin-bottom:6px}
+    .controls { display:flex; gap:8px; align-items:center; margin-bottom:12px; flex-wrap:wrap; }
+    .controls button { background:#2e5d43;color:#fff;border:none;padding:8px 10px;border-radius:8px;cursor:pointer;font-weight:700; }
+    .controls .refresh { background:#116241; }
+    .calendar { width:100%; border-collapse:collapse; }
+    .calendar thead th { text-align:center; padding:8px 6px; color:#6b6b6b; font-weight:700; font-size:0.9rem; }
+    .calendar tbody td { width:14.285%; height:72px; vertical-align:top; padding:6px; border-radius:8px; }
+    .cal-day{ display:flex; flex-direction:column; gap:6px; }
+    .cal-date{ font-weight:700; font-size:0.95rem; margin-bottom:4px; }
+    .available { background: linear-gradient(180deg,#bff3cf,#e9fff0); border:1px solid #9fe0b6; color:#074f2f; }
+    .booked { background: linear-gradient(180deg,#ffd6d6,#fff1f1); border:1px solid #f2a6a6; color:#7a1414; }
+    .other-month { opacity:0.28; background:transparent; border:none; color:#777; }
+    .today { box-shadow: 0 0 0 2px rgba(46,93,67,0.12) inset; border-radius:6px; }
+    .legend { display:flex; gap:12px; align-items:center; margin-top:12px; color:#444; font-size:0.95rem; flex-wrap:wrap; }
+    .legend .swatch { width:14px; height:14px; border-radius:4px; display:inline-block; }
+    @media (max-width:520px){ .calendar tbody td { height:56px; padding:4px; } .controls { justify-content:space-between; } }
+  </style>
+</head>
+<body>
+  <div class="container" role="main">
+    <h1>Disponibilidad</h1>
+    <p style="color:#556b5f;margin-top:0;">Visualiza días disponibles y ocupados para reservas.</p>
+
+    <div class="controls" aria-label="Controles calendario">
+      <div>
+        <button id="prev-month" aria-label="Mes anterior">‹</button>
+        <button id="next-month" aria-label="Mes siguiente">›</button>
+      </div>
+      <div style="margin-left:auto;">
+        <button id="refresh-availability" class="refresh" aria-label="Refrescar disponibilidad">Refrescar</button>
+      </div>
+      <div style="width:100%; margin-top:8px; color:#6b6b6b;" id="month-title">Disponibilidad</div>
+    </div>
+
+    <table class="calendar" role="grid" aria-label="Calendario de disponibilidad">
+      <thead>
+        <tr><th>Dom</th><th>Lun</th><th>Mar</th><th>Mie</th><th>Jue</th><th>Vie</th><th>Sáb</th></tr>
+      </thead>
+      <tbody id="calendar-body">
+        <!-- JS inyecta días -->
+      </tbody>
+    </table>
+
+    <div class="legend" aria-hidden="false">
+      <div class="item"><span class="swatch" style="background:#9fe0b6;border:1px solid #9fe0b6;"></span> Disponible</div>
+      <div class="item"><span class="swatch" style="background:#f2a6a6;border:1px solid #f2a6a6;"></span> Ocupado</div>
+      <div class="item"><span class="swatch" style="background:transparent;border:1px dashed #bbb;padding:2px 6px;border-radius:6px;">Hoy</span> Hoy</div>
+    </div>
+
+    <p style="margin-top:18px;">
+      <a class="back" href="index.html" style="color:#2e5d43;font-weight:700;text-decoration:underline;">← Volver al inicio</a>
+    </p>
+  </div>
+
+  <script>
+  (function(){
+    const POLL_MS = 20000;
+    let latestData = { booked: [], available: [] };
+    let curYear, curMonth;
+    let pollTimer = null;
+
+    function toISO(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+
+    async function fetchAvailability(){
+      try {
+        const resp = await fetch('availability.json?ts=' + Date.now(), { cache: 'no-store' });
+        if (resp.ok) {
+          const json = await resp.json().catch(()=>null);
+          if (json) {
+            if (json.success && (json.booked || json.available)) {
+              latestData = { booked: json.booked || [], available: json.available || [] };
+            } else if (Array.isArray(json.booked) || Array.isArray(json.available)) {
+              latestData = { booked: json.booked || [], available: json.available || [] };
+            } else {
+              latestData = json;
+            }
+            return latestData;
+          }
+        }
+      } catch(e){}
+      try {
+        const raw = localStorage.getItem('tarifas_availability');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && (Array.isArray(parsed.booked) || Array.isArray(parsed.available))) {
+            latestData = parsed;
+            return latestData;
+          }
+        }
+      } catch(e){}
+      latestData = { booked: [], available: [] };
+      return latestData;
+    }
+
+    function makeSets(data){ return { bookedSet: new Set(data.booked || []), availableSet: new Set(data.available || []) }; }
+
+    function renderCalendar(year, month, data){
+      const body = document.getElementById('calendar-body');
+      const title = document.getElementById('month-title');
+      const dt = new Date(year, month, 1);
+      const monthName = dt.toLocaleString('es-AR', { month:'long', year:'numeric' });
+      title.textContent = 'Disponibilidad — ' + monthName;
+
+      const { bookedSet, availableSet } = makeSets(data || { booked: [], available: [] });
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month+1, 0).getDate();
+      const prevDays = firstDay;
+      const totalCells = Math.ceil((prevDays + daysInMonth) / 7) * 7;
+
+      let html = '';
+      let dayCounter = 1 - prevDays;
+      const todayISO = toISO(new Date());
+
+      for (let i=0;i<totalCells;i++){
+        if (i % 7 === 0) html += '<tr>';
+        if (dayCounter < 1 || dayCounter > daysInMonth) {
+          const d = new Date(year, month, dayCounter);
+          html += `<td class="other-month" aria-hidden="true"><div class="cal-day"><div class="cal-date">${d.getDate()}</div></div></td>`;
+        } else {
+          const d = new Date(year, month, dayCounter);
+          const iso = toISO(d);
+          const classes = [];
+          if (bookedSet.has(iso)) classes.push('booked');
+          else if (availableSet.has(iso) || (!availableSet.size && !bookedSet.size)) classes.push('available');
+          if (iso === todayISO) classes.push('today');
+          const cls = classes.join(' ');
+          html += `<td role="gridcell" aria-selected="false" class="${cls}"><div class="cal-day"><div class="cal-date">${dayCounter}</div></div></td>`;
+        }
+        if (i % 7 === 6) html += '</tr>';
+        dayCounter++;
+      }
+      body.innerHTML = html;
+    }
+
+    async function refreshAndRender(){
+      await fetchAvailability();
+      renderCalendar(curYear, curMonth, latestData);
+    }
+
+    (async function init(){
+      const now = new Date();
+      curYear = now.getFullYear(); curMonth = now.getMonth();
+      await refreshAndRender();
+
+      document.getElementById('prev-month').addEventListener('click', function(){
+        curMonth--; if (curMonth < 0) { curMonth = 11; curYear--; } renderCalendar(curYear, curMonth, latestData);
+      });
+      document.getElementById('next-month').addEventListener('click', function(){
+        curMonth++; if (curMonth > 11) { curMonth = 0; curYear++; } renderCalendar(curYear, curMonth, latestData);
+      });
+
+      document.getElementById('refresh-availability').addEventListener('click', async function(){
+        this.disabled = true;
+        await refreshAndRender();
+        this.disabled = false;
+      });
+
+      pollTimer = setInterval(async function(){ await refreshAndRender(); }, POLL_MS);
+      window.addEventListener('beforeunload', function(){ if (pollTimer) clearInterval(pollTimer); });
+
+      window.CasaHuella = window.CasaHuella || {};
+      window.CasaHuella.getAvailability = function(){ return JSON.parse(JSON.stringify(latestData)); };
+    })();
+  })();
+  </script>
+</body>
+</html>
+

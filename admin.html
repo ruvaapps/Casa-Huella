@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>Admin - Casa & Huella</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#2e5d43">
+    <link rel="icon" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='%232e5d43'%3E%3Ccircle cx='20' cy='20' r='8'/%3E%3Ccircle cx='44' cy='20' r='8'/%3E%3Ccircle cx='32' cy='12' r='7'/%3E%3Cellipse cx='32' cy='38' rx='18' ry='12'/%3E%3C/g%3E%3C/svg%3E">
+    <style>
+        :root{--green:#2e5d43;--bg:#f7faf6}
+        body{font-family:Arial,Helvetica,sans-serif;background:var(--bg);margin:0;color:#222}
+        .wrap{max-width:1100px;margin:18px auto;padding:16px}
+        header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+        h1{margin:0;color:var(--green)}
+        .btn{background:var(--green);color:#fff;padding:8px 12px;border-radius:8px;border:0;cursor:pointer}
+        .btn.alt{background:#fff;color:#333;border:1px solid #e6e6e6}
+        .panel{background:#fff;padding:12px;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,0.05);margin-top:12px}
+        .flex{display:flex;gap:12px;align-items:center}
+        .col{flex:1}
+        .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:10px}
+        .item{border-radius:8px;overflow:hidden;background:#eee;position:relative}
+        .item img{width:100%;height:120px;object-fit:cover;display:block}
+        .item .meta{padding:8px;font-size:0.85rem}
+        .small{font-size:0.9rem;color:#666}
+        .danger{background:#c33;color:#fff;border:none;padding:6px 8px;border-radius:6px;cursor:pointer}
+        input[type="file"]{display:none}
+        textarea{width:100%;min-height:100px;padding:8px;border-radius:6px;border:1px solid #e6e6e6}
+
+        /* Admin menu */
+        .admin-menu { display:flex; gap:12px; align-items:center; margin:12px 0 18px; }
+        .admin-menu a { text-decoration:none; color:var(--green); padding:8px 10px; border-radius:8px; border:1px solid transparent; }
+        .admin-menu a.active { background:var(--green); color:#fff; border-color:var(--green); }
+        #selected-client-label { margin-left:12px; font-weight:600; color:#2e5d43; }
+        /* ocultar panel por defecto; se muestra al seleccionar cliente */
+        #carga-panel { display:none; }
+
+        /* estilos compactos para calendario admin (compatibles con los de tarifas.html) */
+        .calendar { width:100%; border-collapse:collapse; } /* añadido: asegurar ancho y border-collapse */
+        .calendar thead th { text-align:center; padding:8px 6px; color:#6b6b6b; font-weight:700; font-size:0.9rem; }
+        .calendar tbody td { width:14.285%; height:72px; vertical-align:top; padding:6px; border-radius:8px; cursor:pointer; }
+        .calendar .cal-day{ display:flex; flex-direction:column; gap:6px; }
+        .cal-date{ font-weight:700; font-size:0.95rem; margin-bottom:4px; }
+        .available { background: linear-gradient(180deg,#bff3cf,#e9fff0); border:1px solid #9fe0b6; color:#074f2f; }
+        .booked { background: linear-gradient(180deg,#ffd6d6,#fff1f1); border:1px solid #f2a6a6; color:#7a1414; }
+        .other-month { opacity:0.28; background:transparent; border:none; color:#777; cursor:default; }
+        .today { box-shadow: 0 0 0 2px rgba(46,93,67,0.12) inset; border-radius:6px; }
+
+        @media(max-width:800px){ .flex{flex-direction:column;align-items:stretch} .calendar tbody td { height:56px; } }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <header>
+      <div>
+        <h1>Administrador — Casa & Huella</h1>
+        <div class="small">Zona segura: subir fotos y crear reportes para clientes</div>
+      </div>
+      <div class="flex">
+        <div style="display:flex;gap:8px;align-items:center;">
+          <label class="small" for="client-select" style="margin-right:6px;color:#666">Cliente:</label>
+          <select id="client-select" style="padding:8px;border-radius:6px;border:1px solid #e6e6e6; min-width:220px;">
+            <option value="">-- seleccionar cliente --</option>
+          </select>
+          <button id="btn-refresh-clients" class="btn alt" style="margin-left:8px;">Refrescar</button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button id="btn-export" class="btn alt">Exportar JSON</button>
+          <label class="btn alt" for="import-file" style="cursor:pointer">Importar JSON<input id="import-file" type="file" accept="application/json"></label>
+          <button id="btn-logout" class="btn">Cerrar</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Menu administrativo -->
+    <nav class="admin-menu" aria-label="Menu administrador">
+       <a href="#" class="menu-link" data-target="create-client-panel" id="menu-alta">Alta cliente</a>
+       <a href="#" class="menu-link" data-target="carga-panel" id="menu-carga">Carga (Fotos & Reportes)</a>
+       <a href="#" class="menu-link" data-target="availability-panel" id="menu-disponibilidad">Disponibilidad</a>
+       <span id="selected-client-label" aria-live="polite"></span>
+    </nav>
+
+     <!-- Añadir: Panel "Dar de alta cliente" -->
+     <div id="create-client-panel" class="panel" style="margin-top:16px">
+       <strong>Dar de alta cliente</strong>
+       <div style="margin-top:8px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+         <input id="new-client-email" type="email" placeholder="cliente@dominio.com" style="padding:8px;border-radius:6px;border:1px solid #e6e6e6; flex:1;">
+         <input id="new-client-pass" type="password" placeholder="Contraseña inicial" style="padding:8px;border-radius:6px;border:1px solid #e6e6e6; flex:1; min-width:180px;">
+         <input id="new-client-pass2" type="password" placeholder="Repetir contraseña" style="padding:8px;border-radius:6px;border:1px solid #e6e6e6; flex:1; min-width:180px;">
+         <button id="btn-create-client" class="btn">Crear cliente</button>
+       </div>
+       <div id="create-client-result" style="margin-top:8px; font-size:0.95rem; color:#444;"></div>
+       <div class="small" style="margin-top:8px">Se creará una carpeta segura por cliente en /clients y se asignará la contraseña inicial.</div>
+     </div>
+
+    <!-- Panel único para carga de fotos y reportes -->
+    <div id="carga-panel" class="panel" style="margin-top:16px; display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong>Carga de Contenidos</strong>
+            <div style="display:flex;gap:12px;align-items:center;">
+                <label class="btn alt" for="photo-upload">Seleccionar imágenes<input id="photo-upload" type="file" accept="image/*" multiple></label>
+                <button id="btn-refresh-files" class="btn alt">Refrescar archivos</button>
+            </div>
+        </div>
+        <div style="margin-top:12px; display:flex; gap:20px; flex-wrap:wrap;">
+          <div style="flex:1 1 60%;">
+            <div id="photos-items" class="items" aria-live="polite" style="margin-top:10px"></div>
+          </div>
+          <aside style="width:320px; min-width:260px;">
+            <div style="margin-bottom:8px;"><strong>Crear Reporte</strong></div>
+            <div style="margin-top:8px">
+                <input id="report-title" placeholder="Título" style="width:100%;padding:8px;border-radius:6px;border:1px solid #e6e6e6" />
+            </div>
+            <div style="margin-top:8px">
+                <textarea id="report-text" placeholder="Descripción..."></textarea>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px">
+                <button id="btn-add-report" class="btn">Agregar reporte</button>
+            </div>
+            <div id="reports-items" style="margin-top:12px; max-height:360px; overflow:auto;"></div>
+          </aside>
+        </div>
+        <div class="small" style="margin-top:8px">Al subir, los archivos se guardan en el servidor del cliente seleccionado.</div>
+    </div>
+
+    <!-- Añadir: Panel de Disponibilidad (edición) -->
+    <div id="availability-panel" class="panel" style="margin-top:16px">
+      <strong>Disponibilidad (editar)</strong>
+      <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+        <div style="color:#666">Marca días como <strong>Ocupado</strong> o <strong>Disponible</strong>. Click = alterna Ocupado. Shift+Click = alterna Disponible.</div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button id="admin-prev-month" class="btn alt">‹</button>
+          <button id="admin-next-month" class="btn alt">›</button>
+          <button id="admin-save-availability" class="btn">Guardar Disponibilidad</button>
+        </div>
+      </div>
+
+      <div style="margin-top:12px;">
+        <table class="calendar" role="grid" aria-label="Calendario admin availability" style="width:100%;border-collapse:collapse;">
+          <thead>
+            <tr><th>Dom</th><th>Lun</th><th>Mar</th><th>Mie</th><th>Jue</th><th>Vie</th><th>Sáb</th></tr>
+          </thead>
+          <tbody id="admin-calendar-body">
+            <!-- JS inyecta -->
+          </tbody>
+        </table>
+
+        <div class="legend" style="margin-top:12px; display:flex; gap:12px; align-items:center;">
+          <div style="display:flex;gap:8px;align-items:center"><span style="width:14px;height:14px;background:#9fe0b6;border-radius:4px;display:inline-block"></span> Disponible</div>
+          <div style="display:flex;gap:8px;align-items:center"><span style="width:14px;height:14px;background:#f2a6a6;border-radius:4px;display:inline-block"></span> Ocupado</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:18px" class="small">
+        Opciones avanzadas:
+        <ul>
+            <li>Puedes exportar todo en JSON y subirlo al servidor o compartirlo.</li>
+            <li>Si tenés un endpoint server (/admin-upload.php) descomentá la llamada fetch en el JS para subir automáticamente.</li>
+        </ul>
+    </div>
+</div>
+
+<script>
+(function(){
+  const PHOTOS_KEY = 'ch_photos';
+  const REPORTS_KEY = 'ch_reports';
+
+  function load(k, def){ try { return JSON.parse(localStorage.getItem(k)) || def; } catch(e){ return def; } }
+  function save(k, v){ localStorage.setItem(k, JSON.stringify(v)); }
+
+  const photoUpload = document.getElementById('photo-upload');
+  const photosContainer = document.getElementById('photos-items');
+  const reportTitle = document.getElementById('report-title');
+  const reportText = document.getElementById('report-text');
+  const reportsContainer = document.getElementById('reports-items');
+
+  const btnAddReport = document.getElementById('btn-add-report');
+  const btnExport = document.getElementById('btn-export');
+  const importFile = document.getElementById('import-file');
+
+  const btnLogout = document.getElementById('btn-logout');
+
+  // render funciones
+  function renderPhotos(){
+    const folder = getSelectedFolder();
+    photosContainer.innerHTML = '';
+
+    if (!folder) { photosContainer.innerHTML = '<div class="small">Seleccione un cliente para ver sus fotos.</div>'; return; }
+
+    // intentar obtener desde servidor
+    fetchClientFiles(folder).then(serverData => {
+      if (serverData && Array.isArray(serverData.photos) && serverData.photos.length) {
+        serverData.photos.forEach((p) => {
+          const div = document.createElement('div'); div.className = 'item';
+          const img = document.createElement('img'); img.src = p.url; img.alt = p.name || '';
+          const meta = document.createElement('div'); meta.className='meta';
+          // Añadir botón eliminar para servidor (depende de endpoint delete)
+          const downloadBtn = `<a href="${p.url}" class="btn alt" download="${p.name||''}">Descargar</a>`;
+          const deleteBtn = `<button class="danger server-delete-photo" data-path="${encodeURIComponent(p.url)}" style="margin-left:8px">Eliminar</button>`;
+          meta.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:600">${p.name||'foto'}</div><div>${downloadBtn}${deleteBtn}</div></div><div class="small">${new Date(p.mtime).toLocaleString()}</div>`;
+          div.appendChild(img); div.appendChild(meta);
+          photosContainer.appendChild(div);
+        });
+        // attach delete handlers
+        Array.from(photosContainer.querySelectorAll('.server-delete-photo')).forEach(btn=>{
+          btn.addEventListener('click', async function(){
+            const serverPath = decodeURIComponent(btn.getAttribute('data-path'));
+            if (!confirm('Eliminar archivo del servidor?')) return;
+            const res = await deleteServerFile(folder, serverPath);
+            if (res.ok) { alert('Archivo eliminado.'); renderPhotos(); } else { alert('No se pudo eliminar: ' + (res.message || 'error')); }
+          });
+        });
+        return;
+      }
+
+      // fallback local (si por alguna razón no hay datos remotos)
+      const photos = load(PHOTOS_KEY + '_' + folder, []);
+      if (!photos.length){ photosContainer.innerHTML = '<div class="small">No hay fotos para este cliente.</div>'; return; }
+      photos.forEach((p, i) => {
+        const div = document.createElement('div'); div.className = 'item';
+        const img = document.createElement('img'); img.src = p.data; img.alt = p.name || '';
+        const meta = document.createElement('div'); meta.className='meta';
+        meta.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:600">${p.name||'foto'}</div><div><button data-i="${i}" class="danger">Eliminar</button></div></div><div class="small">${new Date(p.uploaded_at).toLocaleString()}</div>`;
+        div.appendChild(img); div.appendChild(meta);
+        photosContainer.appendChild(div);
+
+        meta.querySelector('button')?.addEventListener('click', function(){
+          if (!confirm('Eliminar foto?')) return;
+          const key = PHOTOS_KEY + '_' + folder;
+          const photos = load(key, []);
+          photos.splice(i,1);
+          save(key, photos);
+          renderPhotos();
+        });
+      });
+    });
+  }
+
+  function renderReports(){
+    const folder = getSelectedFolder();
+    reportsContainer.innerHTML = '';
+    if (!folder) { reportsContainer.innerHTML = '<div class="small">Seleccione un cliente para ver sus reportes.</div>'; return; }
+    // intentar listar desde servidor
+    fetchClientFiles(folder).then(serverData=>{
+      if (serverData && Array.isArray(serverData.reports) && serverData.reports.length) {
+        serverData.reports.forEach(r=>{
+          const d = document.createElement('div'); d.className='report-item';
+          const title = document.createElement('strong'); title.textContent = r.name || '';
+          const body = document.createElement('div'); body.style.whiteSpace='pre-wrap'; body.textContent = r.preview || '';
+          const meta = document.createElement('div'); meta.className='small'; meta.textContent = r.mtime ? new Date(r.mtime).toLocaleString() : '';
+          const actions = document.createElement('div'); actions.style.marginTop='8px'; actions.style.textAlign='right';
+          if (r.url) {
+            const dl = document.createElement('a'); dl.href = r.url; dl.download = r.name || ''; dl.className='btn'; dl.textContent='Descargar';
+            actions.appendChild(dl);
+            const del = document.createElement('button'); del.className='danger'; del.style.marginLeft='8px'; del.textContent='Eliminar'; del.addEventListener('click', async ()=>{
+              if (!confirm('Eliminar reporte del servidor?')) return;
+              const res = await deleteServerFile(folder, r.url);
+              if (res.ok) { alert('Reporte eliminado.'); renderReports(); } else { alert('No se pudo eliminar: ' + (res.message || 'error')); }
+            });
+            actions.appendChild(del);
+          }
+          d.appendChild(title); d.appendChild(body); d.appendChild(meta); d.appendChild(actions);
+          reportsContainer.appendChild(d);
+        });
+        return;
+      }
+      // fallback local
+      const reports = load(REPORTS_KEY + '_' + folder, []);
+      if (!reports.length) { reportsContainer.innerHTML = '<div class="small">No hay reportes para este cliente.</div>'; return; }
+      reports.forEach((r,i) => {
+        const d = document.createElement('div'); d.style.border='1px solid #eee'; d.style.padding='8px'; d.style.marginBottom='8px'; d.style.borderRadius='8px';
+        d.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><strong>${escapeHtml(r.title||'Sin título')}</strong><div><button data-i="${i}" class="danger">Eliminar</button></div></div><div style="margin-top:6px;white-space:pre-wrap">${escapeHtml(r.text||'')}</div><div class="small" style="margin-top:8px">${new Date(r.created_at).toLocaleString()}</div>`;
+        reportsContainer.appendChild(d);
+        d.querySelector('button')?.addEventListener('click', function(){
+          if (!confirm('Eliminar reporte?')) return;
+          const key = REPORTS_KEY + '_' + folder;
+          const reps = load(key, []);
+          reps.splice(i,1); save(key, reps); renderReports();
+        });
+      });
+    });
+  }
+
+  function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  // CLIENTES: almacenamiento y utilidades
+  const CLIENTS_KEY = 'ch_clients'; // [{email,folder,active}]
+  const clientSelect = document.getElementById('client-select');
+  const btnRefreshClients = document.getElementById('btn-refresh-clients');
+
+  function loadClients(){ try{ return JSON.parse(localStorage.getItem(CLIENTS_KEY)) || []; } catch(e){ return []; } }
+  function saveClients(list){ localStorage.setItem(CLIENTS_KEY, JSON.stringify(list || [])); }
+
+  function emailToFolderJS(email){
+    let s = String(email).toLowerCase();
+    s = s.replace(/[^a-z0-9@._-]+/g,'');
+    s = s.replace(/[@.]/g,'-');
+    s = s.replace(/-+/g,'-').replace(/^-|-$/g,'');
+    if (!s) s = 'user-' + (Math.random().toString(36).slice(2,10));
+    return s;
+  }
+
+  // Intentar obtener la lista de clientes desde el servidor (opcional)
+  async function fetchClientsFromServer(){
+    // 1) Intentar endpoint JSON (list-clients.php)
+    try {
+      const resp = await fetch('list-clients.php', { method: 'GET', cache: 'no-store', credentials: 'same-origin' });
+      if (resp.ok) {
+        try {
+          const json = await resp.json();
+          if (Array.isArray(json)) return json;
+          if (json && Array.isArray(json.clients)) return json.clients;
+        } catch(e) { /* no JSON */ }
+      }
+    } catch(e){ /* endpoint no disponible */ }
+
+    // 2) Si no hay endpoint JSON, intentar leer índice público de /clients/ y parsear enlaces (si el servidor lista directorios)
+    try {
+      const resp = await fetch('clients/', { method: 'GET', cache: 'no-store', credentials: 'same-origin' });
+      if (!resp.ok) return null;
+      const text = await resp.text();
+      if (!text) return null;
+      // Simple parseo de anchors href="/clients/<folder>/" o "./<folder>/" etc.
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(text, 'text/html');
+      const anchors = Array.from(doc.querySelectorAll('a[href]'));
+      const folders = new Set();
+      anchors.forEach(a => {
+        let href = a.getAttribute('href') || '';
+        // normalizar: quitar query/hash
+        href = href.split('?')[0].split('#')[0];
+        // extraer segmento de carpeta
+        // casos: "mifolder/", "./mifolder/", "/clients/mifolder/", "mifolder"
+        const m = href.replace(/^\/+/, '').replace(/\/+$/, '').split('/').pop();
+        if (m && m !== '.' && m !== '..' && m.toLowerCase() !== 'clients') {
+          folders.add(m);
+        }
+      });
+      if (folders.size === 0) return null;
+      // mapear a objetos compatibles [{email,folder,active}]
+      const list = Array.from(folders).map(f => ({ email: f, folder: f, active: true }));
+      return list;
+    } catch(e){
+      return null;
+    }
+  }
+
+  async function populateClientSelect(){
+    clientSelect.innerHTML = '<option value="">-- seleccionar cliente --</option>';
+    // Intentar servidor
+    let serverList = null;
+    try { serverList = await fetchClientsFromServer(); } catch(e){ serverList = null; }
+    if (serverList && serverList.length) {
+      // normalizar y guardar local cache
+      const normalized = serverList.map(c => {
+        const email = c.email || c.name || c.folder || '';
+        const folder = c.folder || emailToFolderJS(email || c.folder || '');
+        return { email: email, folder: folder, active: ('active' in c ? !!c.active : true) };
+      });
+      saveClients(normalized);
+      normalized.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.folder;
+        opt.textContent = c.email + (c.active ? '' : ' (inactivo)');
+        clientSelect.appendChild(opt);
+      });
+      return;
+    }
+    // fallback local
+    const list = loadClients();
+    list.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c.folder || emailToFolderJS(c.email);
+      opt.textContent = c.email + (c.active === false ? ' (inactivo)' : '');
+      clientSelect.appendChild(opt);
+    });
+  }
+
+  function addClientLocal(email, folder){
+    const list = loadClients();
+    folder = folder || emailToFolderJS(email);
+    if (!list.find(x => x.folder === folder || x.email === email)) {
+      list.unshift({ email: email, folder: folder, active: true });
+      saveClients(list);
+    } else {
+      // si ya existe actualizar email/folder/active
+      const idx = list.findIndex(x => x.folder === folder || x.email === email);
+      if (idx >= 0) { list[idx].email = email; list[idx].folder = folder; list[idx].active = true; saveClients(list); }
+    }
+    populateClientSelect();
+  }
+
+  btnRefreshClients.addEventListener('click', async function(){
+    const srv = await fetchClientsFromServer();
+    await populateClientSelect();
+    if (srv && srv.length) alert('Lista de clientes cargada desde el servidor.');
+    else alert('Lista de clientes cargada desde almacenamiento local.');
+  });
+
+  // Al cargar: populate
+  populateClientSelect();
+
+  // Habilita / deshabilita controles según si hay cliente seleccionado
+  function setClientUI(enabled, folderName) {
+    const controls = [photoUpload, document.getElementById('btn-add-report'), reportTitle, reportText];
+    controls.forEach(c => { if (!c) return; c.disabled = !enabled; });
+    // mostrar/ocultar paneles
+    const cargaPanel = document.getElementById('carga-panel');
+    if (cargaPanel) cargaPanel.style.display = enabled ? 'block' : 'none';
+    // actualizar etiqueta de cliente seleccionado
+    const label = document.getElementById('selected-client-label');
+    if (label) label.textContent = enabled && folderName ? 'Cliente: ' + folderName : '';
+    // clase visual en select
+    if (!enabled) clientSelect.classList.add('no-client'); else clientSelect.classList.remove('no-client');
+  }
+
+  // Obtener lista de archivos del cliente desde el servidor
+  async function fetchClientFiles(folder) {
+    if (!folder) return null;
+    try {
+      const resp = await fetch('list-client-files.php?folder=' + encodeURIComponent(folder), { method:'GET', credentials:'same-origin', cache:'no-store' });
+      if (!resp.ok) return null;
+      const json = await resp.json();
+      if (json && json.success) return json;
+    } catch (e) { console.warn('fetchClientFiles error', e); }
+    return null;
+  }
+
+  // Solicita al servidor eliminar un archivo (photo o report). serverPath es la ruta devuelta por list-client-files (clients/...)
+  async function deleteServerFile(folder, serverPath) {
+    if (!folder || !serverPath) return { ok:false, message:'Faltan parámetros' };
+    try {
+      const form = new FormData();
+      form.append('action', 'delete');
+      form.append('folder', folder);
+      form.append('path', serverPath);
+      const resp = await fetch('admin-upload.php', { method:'POST', body: form, credentials: 'same-origin' });
+      const text = await resp.text();
+      let json = null;
+      try { json = text ? JSON.parse(text) : null; } catch(e){ json = null; }
+      if (resp.ok && json && json.success) return { ok:true, json };
+      return { ok:false, message: (json && json.message) ? json.message : ('HTTP ' + resp.status + ' - ' + text) };
+    } catch (err) {
+      return { ok:false, message: err && err.message ? err.message : String(err) };
+    }
+  }
+
+  // Cuando cambia cliente: habilitar UI y refrescar vistas
+  clientSelect.addEventListener('change', async function(){
+    const folder = getSelectedFolder();
+    setClientUI(!!folder, folder);
+    renderPhotos();
+    renderReports();
+  });
+
+  // --- Reemplazado el listener de photoUpload para combinar envío servidor + fallback ---
+  photoUpload.addEventListener('change', async function(e){
+    const folder = getSelectedFolder();
+    if (!folder) { alert('Seleccione primero un cliente.'); e.target.value=''; return; }
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    // Intentar enviar al servidor exclusivamente (no guardamos localmente)
+    try {
+      const form = new FormData();
+      form.append('action', 'photo');
+      form.append('folder', folder);
+      files.forEach((f) => form.append('files[]', f));
+      const resp = await fetch('admin-upload.php', { method: 'POST', body: form, credentials: 'same-origin' });
+      const text = await resp.text();
+      let json = null;
+      try { json = text ? JSON.parse(text) : null; } catch(e){ json = null; }
+      if (resp.ok && json && json.success) {
+        alert('Fotos subidas al servidor correctamente.');
+        renderPhotos();
+      } else {
+        const reason = (json && json.message) ? json.message : ('HTTP ' + resp.status + ' - ' + text);
+        console.error('admin-upload.php fallo:', reason);
+        alert('Error al subir las fotos al servidor: ' + reason);
+      }
+    } catch (err) {
+      console.error('Error subiendo al servidor:', err);
+      alert('Error al subir las fotos al servidor. Intente nuevamente.');
+    } finally {
+      photoUpload.value = '';
+    }
+  });
+
+  // add report: intenta guardar en servidor; si falla, muestra error (seguimos manteniendo fallback pero preferimos servidor)
+  btnAddReport.addEventListener('click', async function(){
+    const folder = getSelectedFolder();
+    if (!folder) { alert('Seleccione un cliente antes de agregar un reporte.'); return; }
+    const t = reportTitle.value.trim();
+    const txt = reportText.value.trim();
+    if (!t && !txt){ alert('Ingrese título o descripción'); return; }
+    try {
+      const form = new FormData();
+      form.append('action', 'report');
+      form.append('folder', folder);
+      form.append('title', t);
+      form.append('text', txt);
+      const resp = await fetch('admin-upload.php', { method: 'POST', body: form, credentials: 'same-origin' });
+      const text = await resp.text();
+      let json = null;
+      try { json = text ? JSON.parse(text) : null; } catch(e){ json = null; }
+      if (resp.ok && json && json.success) {
+        // si servidor devuelve 'file' (ruta), podemos mostrarla en renderReports porque list-client-files la listará
+        reportTitle.value=''; reportText.value='';
+        alert('Reporte guardado en servidor correctamente.');
+        renderReports();
+        return;
+      } else {
+        const reason = (json && json.message) ? json.message : ('HTTP ' + resp.status + ' - ' + text);
+        console.warn('admin-upload.php fallo al guardar reporte:', reason);
+        alert('Error al guardar reporte en el servidor: ' + reason);
+        return;
+      }
+    } catch (err) {
+      console.error('Error enviando reporte al servidor:', err);
+      alert('Error al guardar reporte en el servidor. Intente nuevamente.');
+      return;
+    }
+  });
+
+  // export JSON
+  btnExport.addEventListener('click', function(){
+    const data = { photos: load(PHOTOS_KEY, []), reports: load(REPORTS_KEY, []) };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'casahuella-data-' + Date.now() + '.json'; document.body.appendChild(a); a.click();
+    setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  });
+
+  // import JSON
+  importFile.addEventListener('change', function(e){
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const fr = new FileReader();
+    fr.onload = function(ev){
+      try {
+        const json = JSON.parse(ev.target.result);
+        if (json.photos) save(PHOTOS_KEY, json.photos);
+        if (json.reports) save(REPORTS_KEY, json.reports);
+        renderPhotos(); renderReports();
+        alert('Importación completada.');
+      } catch(err){
+        alert('JSON inválido.');
+      }
+    };
+    fr.readAsText(f);
+    importFile.value = '';
+  });
+
+  // Crear cliente: llamada a create-client.php
+  const btnCreateClient = document.getElementById('btn-create-client');
+  const inputClientEmail = document.getElementById('new-client-email');
+  const inputClientPass = document.getElementById('new-client-pass');
+  const inputClientPass2 = document.getElementById('new-client-pass2');
+  const createResult = document.getElementById('create-client-result');
+
+  btnCreateClient.addEventListener('click', async function(){
+    const email = (inputClientEmail.value || '').trim();
+    const pass = (inputClientPass.value || '').trim();
+    const pass2 = (inputClientPass2.value || '').trim();
+    if (!email) { alert('Ingrese un email válido.'); inputClientEmail.focus(); return; }
+    if (!pass || !pass2) { alert('Ingrese y repita la contraseña.'); inputClientPass.focus(); return; }
+    if (pass !== pass2) { alert('Las contraseñas no coinciden.'); inputClientPass2.focus(); return; }
+    if (pass.length < 8) { alert('La contraseña debe tener al menos 8 caracteres.'); inputClientPass.focus(); return; }
+    btnCreateClient.disabled = true;
+    btnCreateClient.textContent = 'Creando...';
+    createResult.textContent = '';
+
+    try {
+      // 1. Crear carpeta cliente **y enviar contraseña al crear**
+      const resp = await fetch('create-client.php', {
+        method: 'POST',
+        headers: { 'Accept': 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ email: email, password: pass, password2: pass2 })
+      });
+      const text = await resp.text();
+      let json = null;
+      try { json = text ? JSON.parse(text) : null; } catch(e){ json = null; }
+
+      if (resp.ok && json && json.success) {
+        const folder = json.folder;
+        // Ya guardó usuario + hash en users.json (si se pasó contraseña)
+        createResult.innerHTML = 'Cliente creado y contraseña asignada. Carpeta: <strong>' + folder + '</strong>'
+          + ' <button id="copy-folder" class="btn alt" style="margin-left:8px">Copiar nombre</button>';
+        addClientLocal(email, folder);
+        setTimeout(()=>{ clientSelect.value = folder; renderPhotos(); renderReports(); }, 300);
+        document.getElementById('copy-folder').addEventListener('click', function(){
+          try { navigator.clipboard.writeText(folder); alert('Nombre de carpeta copiado al portapapeles.'); }
+          catch(e) { prompt('Copie el nombre de carpeta:', folder); }
+        });
+        inputClientEmail.value = '';
+        inputClientPass.value = '';
+        inputClientPass2.value = '';
+      } else {
+        // fallback: crear localmente si el endpoint no existe o no responde correctamente
+        const folderFallback = emailToFolderJS(email);
+        addClientLocal(email, folderFallback);
+        createResult.innerHTML = 'Cliente creado en modo local. Carpeta: <strong>' + folderFallback + '</strong>';
+        setTimeout(()=>{ clientSelect.value = folderFallback; renderPhotos(); renderReports(); }, 300);
+      }
+    } catch (err) {
+      console.error('create-client error:', err);
+      // fallback local
+      const folderFallback = emailToFolderJS(email);
+      addClientLocal(email, folderFallback);
+      createResult.innerHTML = 'Cliente creado en modo local. Carpeta: <strong>' + folderFallback + '</strong>';
+      setTimeout(()=>{ clientSelect.value = folderFallback; renderPhotos(); renderReports(); }, 300);
+    } finally {
+      btnCreateClient.disabled = false;
+      btnCreateClient.textContent = 'Crear cliente';
+    }
+  });
+
+  // UTIL: obtener carpeta seleccionada (o null)
+  function getSelectedFolder(){
+    const v = (clientSelect && clientSelect.value) ? clientSelect.value : '';
+    return v || null;
+  }
+
+  // Mostrar/ocultar paneles desde el menú
+  const MENU_LINKS = Array.from(document.querySelectorAll('.admin-menu .menu-link'));
+  const PANELS = ['create-client-panel','carga-panel','availability-panel'];
+
+   function hideAllPanels(){
+     PANELS.forEach(id => {
+       const el = document.getElementById(id);
+       if (el) el.style.display = 'none';
+     });
+     // quitar active del menu
+     MENU_LINKS.forEach(a => a.classList.remove('active'));
+   }
+
+   function showPanel(targetId){
+     // si target es photos/reports y no hay cliente seleccionado, forzar a alta cliente
+     const needClient = (targetId === 'carga-panel');
+     if (needClient && !getSelectedFolder()) {
+       alert('Seleccione o cree primero un cliente antes de acceder a esta sección.');
+       targetId = 'create-client-panel';
+     }
+     hideAllPanels();
+     const panel = document.getElementById(targetId);
+     if (panel) panel.style.display = 'block';
+     const link = MENU_LINKS.find(a => a.dataset && a.dataset.target === targetId);
+     if (link) link.classList.add('active');
+     // update client UI state for photos/reports visibility
+     if (targetId === 'carga-panel') {
+      setClientUI(!!getSelectedFolder(), getSelectedFolder());
+     } else {
+       // when not in photos/reports disable those controls to avoid confusion
+       setClientUI(false, null);
+     }
+   }
+
+   // wire menu clicks
+   MENU_LINKS.forEach(a => {
+     a.addEventListener('click', function(ev){
+       ev.preventDefault();
+       const target = (a.dataset && a.dataset.target) ? a.dataset.target : null;
+       if (target) showPanel(target);
+     });
+   });
+
+   // Inicial: mostrar Autenticación al cargar
+   document.addEventListener('DOMContentLoaded', function(){
+     // Mostrar directamente el panel de Disponibilidad para que el calendario sea visible al abrir admin
+     showPanel('availability-panel');
+   });
+
+   // clientSelect listener defined earlier; ensure UI consistent on load
+   setClientUI(false, null);
+
+   // inicializar render
+   populateClientSelect();
+   // no render automático hasta que se seleccione cliente; si hay selección previa, trigger change
+   if (getSelectedFolder()) { setClientUI(true); renderPhotos(); renderReports(); }
+
+   // botón para refrescar archivos en carga-panel
+   document.getElementById('btn-refresh-files')?.addEventListener('click', function(){ renderPhotos(); renderReports(); alert('Refrescando lista de archivos...'); });
+
+  // === NUEVO: listener para el botón "Cerrar" ===
+  // Cierra sesión en servidor si existe logout.php, limpia ch_admin en localStorage y redirige a index.html
+  if (btnLogout) {
+    btnLogout.addEventListener('click', async function(){
+      btnLogout.disabled = true;
+      try {
+        await fetch('logout.php', { method: 'GET', credentials: 'include', cache: 'no-store' });
+      } catch (e) {
+        // endpoint puede no existir; ignorar errores de red
+        console.warn('logout.php no disponible o fallo de red', e);
+      }
+      try { localStorage.removeItem('ch_admin'); } catch(e){}
+      // redirigir al index y reemplazar historial para evitar volver a página protegida
+      window.location.replace('index.html');
+    });
+  }
+
+  /* NUEVO: script para la edición de disponibilidad en admin */
+  (function(){
+    function toISO(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+
+    async function loadAvailability() {
+      try {
+        const resp = await fetch('availability.json', {cache: 'no-store'});
+        if (resp.ok) {
+          const j = await resp.json();
+          if (j && (Array.isArray(j.booked) || Array.isArray(j.available))) return j;
+        }
+      } catch(e){}
+      try {
+        const raw = localStorage.getItem('tarifas_availability');
+        if (raw) return JSON.parse(raw);
+      } catch(e){}
+      // fallback ejemplo
+      const today = new Date();
+      const Y = today.getFullYear(), M = today.getMonth();
+      const sampleBooked = [8,12,15,20].map(d => `${Y}-${String(M+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`);
+      return { booked: sampleBooked, available: [] };
+    }
+
+    function makeSets(data){ return { bookedSet: new Set(data.booked||[]), availableSet: new Set(data.available||[]) }; }
+
+    function renderAdminCalendar(year, month, data){
+      const body = document.getElementById('admin-calendar-body');
+      const dt = new Date(year, month, 1);
+      const firstDay = dt.getDay();
+      const daysInMonth = new Date(year, month+1, 0).getDate();
+      const prevDays = firstDay;
+      const totalCells = Math.ceil((prevDays + daysInMonth) / 7) * 7;
+
+      const { bookedSet, availableSet } = makeSets(data);
+      let html = '';
+      let dayCounter = 1 - prevDays;
+      const todayISO = toISO(new Date());
+
+      for (let i=0;i<totalCells;i++){
+        if (i % 7 === 0) html += '<tr>';
+        if (dayCounter < 1 || dayCounter > daysInMonth) {
+          const d = new Date(year, month, dayCounter);
+          html += `<td class="other-month"><div class="cal-day"><div class="cal-date">${d.getDate()}</div></div></td>`;
+        } else {
+          const d = new Date(year, month, dayCounter);
+          const iso = toISO(d);
+          const classes = [];
+          if (bookedSet.has(iso)) classes.push('booked');
+          else if (availableSet.has(iso) || (!availableSet.size && !bookedSet.size)) classes.push('available');
+          if (iso === todayISO) classes.push('today');
+          const cls = classes.join(' ');
+          html += `<td tabindex="0" role="button" data-date="${iso}" class="${cls}"><div class="cal-day"><div class="cal-date">${dayCounter}</div></div></td>`;
+        }
+        if (i % 7 === 6) html += '</tr>';
+        dayCounter++;
+      }
+      body.innerHTML = html;
+
+      // attach handlers: click toggles booked, Shift+click toggles available
+      body.querySelectorAll('td[data-date]').forEach(td => {
+        td.addEventListener('click', function(e){
+          const date = this.getAttribute('data-date');
+          const idxB = dataGlobal.booked.indexOf(date);
+          const idxA = dataGlobal.available.indexOf(date);
+          if (e.shiftKey) {
+            if (idxA >= 0) dataGlobal.available.splice(idxA,1);
+            else {
+              dataGlobal.available.push(date);
+              if (idxB >= 0) dataGlobal.booked.splice(idxB,1);
+            }
+          } else {
+            if (idxB >= 0) dataGlobal.booked.splice(idxB,1);
+            else {
+              dataGlobal.booked.push(date);
+              if (idxA >= 0) dataGlobal.available.splice(idxA,1);
+            }
+          }
+          renderAdminCalendar(year, month, dataGlobal);
+        });
+        td.addEventListener('keydown', function(ev){ if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); td.click(); } });
+        td.setAttribute('title', (td.classList.contains('booked') ? 'Ocupado' : (td.classList.contains('available') ? 'Disponible' : 'No definido')));
+      });
+    }
+
+    let dataGlobal = { booked: [], available: [] };
+    (async function init(){
+      const loaded = await loadAvailability();
+      dataGlobal = { booked: Array.isArray(loaded.booked)?loaded.booked.slice():[], available: Array.isArray(loaded.available)?loaded.available.slice():[] };
+      const now = new Date();
+      let curYear = now.getFullYear(), curMonth = now.getMonth();
+
+      renderAdminCalendar(curYear, curMonth, dataGlobal);
+
+      document.getElementById('admin-prev-month').addEventListener('click', function(){
+        curMonth--; if (curMonth < 0) { curMonth = 11; curYear--; } renderAdminCalendar(curYear, curMonth, dataGlobal);
+      });
+      document.getElementById('admin-next-month').addEventListener('click', function(){
+        curMonth++; if (curMonth > 11) { curMonth = 0; curYear++; } renderAdminCalendar(curYear, curMonth, dataGlobal);
+      });
+
+      document.getElementById('admin-save-availability').addEventListener('click', async function(){
+        try {
+          localStorage.setItem('tarifas_availability', JSON.stringify(dataGlobal));
+          // intento opcional POST al servidor (save-availability.php), no falla si no existe
+          try {
+            await fetch('save-availability.php', {
+              method: 'POST',
+              headers:{ 'Content-Type':'application/json' },
+              body: JSON.stringify(dataGlobal),
+              credentials:'include'
+            });
+          } catch(e){}
+          // exponer/llamar update global si otro script la necesita
+          window.CasaHuella = window.CasaHuella || {};
+          if (typeof window.CasaHuella.updateAvailability === 'function') {
+            try { window.CasaHuella.updateAvailability(dataGlobal); } catch(e){}
+          }
+          alert('Disponibilidad guardada.');
+        } catch(e){
+          alert('Error guardando disponibilidad: ' + (e && e.message));
+        }
+      });
+
+      // exponer función para actualizar desde consola
+      window.CasaHuella = window.CasaHuella || {};
+      window.CasaHuella.updateAvailability = function(newData){
+        try {
+          dataGlobal.booked = Array.isArray(newData.booked) ? newData.booked.slice() : dataGlobal.booked;
+          dataGlobal.available = Array.isArray(newData.available) ? newData.available.slice() : dataGlobal.available;
+          localStorage.setItem('tarifas_availability', JSON.stringify(dataGlobal));
+          renderAdminCalendar(curYear, curMonth, dataGlobal);
+          return { success:true };
+        } catch(e){ return { success:false, message: e && e.message }; }
+      };
+
+    })();
+  })();
+
+})();
+</script>
+</body>
+</html>

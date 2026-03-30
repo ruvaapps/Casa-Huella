@@ -1,0 +1,2827 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Casa & Huella - Landing Page</title>
+
+    <!-- Favicons: SVG (tipo explícito) + mask-icon (Safari) + fallback a /favicon.ico -->
+    <!-- SVG data-uri (asegurarse de no servir como texto sin procesar) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='%232e5d43'%3E%3Ccircle cx='20' cy='20' r='8'/%3E%3Ccircle cx='44' cy='20' r='8'/%3E%3Ccircle cx='32' cy='12' r='7'/%3E%3Cellipse cx='32' cy='38' rx='18' ry='12'/%3E%3C/g%3E%3C/svg%3E">
+
+    <!-- Safari mask icon (monochrome) -->
+    <link rel="mask-icon" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='%232e5d43'%3E%3Ccircle cx='20' cy='20' r='8'/%3E%3Ccircle cx='44' cy='20' r='8'/%3E%3Ccircle cx='32' cy='12' r='7'/%3E%3Cellipse cx='32' cy='38' rx='18' ry='12'/%3E%3C/g%3E%3C/svg%3E" color="#2e5d43">
+
+    <!-- Fallback clásico: subí /favicon.ico al servidor; navegador lo usará si no soporta data-uri -->
+    <link rel="shortcut icon" href="/favicon.ico">
+
+    <!-- Added: PWA manifest + theme color + Apple meta (para instalación en móviles) -->
+    <link rel="manifest" href="manifest.json?v=1"> <!-- ?v=1 ayuda a forzar refresco -->
+    <meta name="theme-color" content="#2e5d43">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Casa &amp; Huella">
+    <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><g fill='%232e5d43'><circle cx='20' cy='20' r='8'/><circle cx='44' cy='20' r='8'/><circle cx='32' cy='12' r='7'/><ellipse cx='32' cy='38' rx='18' ry='12'/></g></svg>">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- FontAwesome CDN para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { margin: 0; font-family: 'Montserrat', Arial, sans-serif; background: #f9f6f2; color: #33383b; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        /* Hero Section */
+        .hero {
+          /* Usar imagen local en la misma carpeta que index.html */
+          background: url('fondo.png') center/cover;
+          min-height: 60vh;
+          display: flex; flex-direction: column; justify-content: center; align-items: center;
+          text-align: center; color: #fff; position: relative;
+        }
+        .hero-overlay { background: rgba(46,93,67,0.7); position: absolute; top:0; left:0; width:100%; height:100%; }
+        .hero-content { position: relative; z-index: 2; }
+        .hero h1 { font-size: 2.5rem; margin-bottom: 16px; font-weight: 700; }
+        .hero p { font-size: 1.2rem; margin-bottom: 24px; }
+        .cta-btn { background: #2e5d43; color: #f9f6f2; border: none; border-radius: 8px; padding: 16px 32px; font-size: 1.1rem; cursor: pointer; transition: transform 0.2s; }
+        .cta-btn:hover { transform: scale(1.05); background: #246043; }
+        /* Social Proof */
+        .social-proof { background: #fff; color: #2e5d43; padding: 12px 0; font-size: 1rem; text-align: center; border-bottom: 1px solid #e0e0e0; }
+        .social-proof span { margin: 0 8px; font-weight: 600; }
+        /* Diferencial Técnico */
+        .tech-diff { background: #f9f6f2; padding: 40px 0; }
+        .tech-grid { display: flex; gap: 32px; justify-content: center; flex-wrap: wrap; }
+        .tech-card { background: #fff; border-radius: 12px; box-shadow: 0 2px 12px rgba(51,56,59,0.07); padding: 24px; text-align: center; width: 260px; }
+        .tech-card i { font-size: 2.2rem; color: #2e5d43; margin-bottom: 12px; }
+        .tech-card h3 { margin-bottom: 8px; font-size: 1.1rem; }
+        /* Planes */
+        .pricing { background: #fff; padding: 40px 0; }
+        .pricing-grid { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; }
+        .pricing-card { background: #f9f6f2; border-radius: 12px; box-shadow: 0 2px 12px rgba(51,56,59,0.07); padding: 32px; width: 280px; text-align: center; transition: transform 0.2s; }
+        .pricing-card:hover { transform: scale(1.05); }
+        .pricing-card.recommended { border: 2px solid #2e5d43; }
+        .pricing-card h4 { font-size: 1.3rem; margin-bottom: 12px; }
+        .pricing-card ul { list-style: none; padding: 0; margin: 0 0 16px 0; }
+        .pricing-card li { margin-bottom: 8px; }
+        .pricing-card .tag { background: #2e5d43; color: #fff; border-radius: 6px; padding: 4px 10px; font-size: 0.9rem; margin-bottom: 10px; display: inline-block; }
+        /* Proceso */
+        .process { background: #f9f6f2; padding: 40px 0; }
+        .process-steps { display: flex; gap: 32px; justify-content: center; flex-wrap: wrap; }
+        .step { background: #fff; border-radius: 12px; box-shadow: 0 2px 12px rgba(51,56,59,0.07); padding: 24px; width: 220px; text-align: center; }
+        .step h5 { margin-bottom: 8px; color: #2e5d43; }
+        /* Footer */
+        footer { background: #33383b; color: #f9f6f2; text-align: center; padding: 24px 0; position: relative; }
+        .footer-links { margin-bottom: 12px; }
+        .footer-links a { color: #f9f6f2; margin: 0 10px; text-decoration: none; }
+        .footer-social a { pointer-events: auto; z-index: 1200; display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; border-radius:8px; background:transparent; }
+        .footer-social a svg { width:22px; height:22px; display:block; }
+        .footer-coverage { margin-top: 10px; font-size: 0.95rem; }
+        /* WhatsApp Floating Button (ajustado: esquina inferior izquierda) */
+        .whatsapp-btn {
+          position: fixed;
+          bottom: 24px;
+          left: 24px;      /* moved from right -> left */
+          right: auto;
+          background: #25d366;
+          color: #fff;
+          border-radius: 50%;
+          width: 60px;
+          height: 60px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 2rem;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+          z-index: 11001 !important;
+          cursor: pointer;
+          transition: transform 0.2s;
+        }
+        .whatsapp-btn:hover { transform: scale(1.1); }
+
+        /* Added: Modal styles */
+        .modal-backdrop {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none;
+            align-items: center; justify-content: center; z-index: 1100;
+        }
+        .modal {
+            background: #fff; border-radius: 12px; width: 92%; max-width: 520px; padding: 20px;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.2); color: #33383b;
+        }
+        .modal h3 { margin-top: 0; color: #2e5d43; }
+        .modal .form-row { display: flex; gap: 8px; margin-bottom: 10px; }
+        .modal label { font-size: 0.9rem; margin-bottom: 6px; display: block; }
+        .modal input[type="text"], .modal input[type="email"], .modal textarea {
+            width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 0.95rem;
+        }
+        .modal textarea { min-height: 100px; resize: vertical; }
+        .modal .actions { display:flex; gap:10px; justify-content:flex-end; margin-top:12px; }
+        .btn-secondary { background:#f0f0f0; color:#333; border:none; padding:10px 14px; border-radius:8px; cursor:pointer; }
+        .btn-primary { background:#2e5d43; color:#fff; border:none; padding:10px 14px; border-radius:8px; cursor:pointer; }
+        .modal-backdrop.show { display:flex; }
+
+        /* small responsive tweaks */
+        @media (max-width:480px) {
+          .modal { padding:16px; }
+          .modal .form-row { flex-direction: column; }
+        }
+
+        @media (max-width: 900px) {
+          .tech-grid, .pricing-grid, .process-steps { flex-direction: column; align-items: center; }
+          .hero h1 { font-size: 1.5rem; }
+          .hero { min-height: 40vh; }
+        }
+
+        /* Nuevo: integración + estado del sistema */
+        .integration-wrap { display:flex; gap:20px; align-items:flex-start; justify-content:space-between; padding:28px 0; }
+        .integration { flex:1; background:#fff; border-radius:12px; padding:18px; box-shadow:0 4px 18px rgba(0,0,0,0.06); }
+        .integration h4 { margin-top:0; color:#2e5d43; }
+        .integration p { margin:6px 0 12px 0; color:#444; }
+        .integration a.inline-link { color:#2e5d43; text-decoration:underline; font-weight:600; }
+        /* Nuevo: wrapper flotante con toggle + tarjeta colapsable */
+        .status-wrapper {
+          position: fixed;
+          left: 24px;
+          bottom: calc(24px + env(safe-area-inset-bottom));
+          right: auto;
+          z-index: 9999 !important;
+          display: flex !important;
+          align-items: flex-end;
+          gap: 12px;
+          pointer-events: auto;
+        }
+        .status-toggle {
+          width:56px; height:56px; border-radius:50%; background:#1e73e8; color:#fff; display:flex; align-items:center; justify-content:center;
+          box-shadow:0 10px 30px rgba(30,115,232,0.25); border: none; cursor: pointer; font-size:1.25rem;
+          z-index: 10000; line-height:0; pointer-events: auto;
+          border: 2px solid rgba(255,255,255,0.06);
+        }
+         /* asegurar tamaño del SVG interno */
+         .status-toggle svg { width: 24px; height: 24px; display:block; fill: #fff; }
+        .status-card {
+           width:320px; max-width: calc(100vw - 72px); background:#2e5d43; color:#fff; border-radius:12px; padding:12px 14px; text-align:left;
+           box-shadow:0 12px 30px rgba(46,93,67,0.18); transform-origin: left bottom; transition: transform 0.18s ease, opacity 0.18s ease;
+         }
+        /* animación puntual para localizar el icono al cargar */
+        @keyframes ch-pulse {
+          0% { transform: scale(1); }
+          50% { transform: scale(1.08); }
+          100% { transform: scale(1); }
+        }
+        .status-toggle.debug-pulse { animation: ch-pulse 1.1s ease; }
+
+         .status-card.collapsed { transform: scale(0.01); opacity: 0; pointer-events: none; }
+         .status-card.expanded { transform: scale(1); opacity: 1; pointer-events: auto; }
+         .status-card .sr-only { position:absolute; left:-9999px; top:auto; width:1px; height:1px; overflow:hidden; }
+          .status-pill { display:inline-block; padding:6px 10px; border-radius:999px; font-weight:700; margin-top:8px; }
+          .status-high { background:#8be58b; color:#0a2a09; }
+          .status-medium { background:#ffd166; color:#4a2f00; }
+          .status-low { background:#ff7b7b; color:#3b0000; }
+        @media (max-width:900px){
+          .integration-wrap{flex-direction:column;}
+          /* Centrar widget en móvil */
+          .status-wrapper { left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); justify-content: center; }
+           .status-card{ width: auto; min-width: 220px; }
+         }
+
+        /* Scroll suave para anclas internas */
+        html { scroll-behavior: smooth; }
+
+        /* Añadido: botones rápidos al inicio para Autogestión / Administrador */
+        .top-actions {
+          display:flex;
+          justify-content:flex-end;
+          gap:10px;
+          padding:10px 20px;
+          position:relative;
+          z-index:1200;
+        }
+        .top-actions a {
+          display:inline-flex;
+          align-items:center;
+          gap:8px;
+          padding:8px 12px;
+          border-radius:8px;
+          text-decoration:none;
+          font-weight:700;
+          font-size:0.95rem;
+          color:#ffffff;
+          background:rgba(0,0,0,0.18);
+          border:1px solid rgba(255,255,255,0.08);
+        }
+        /* Reemplazar la regla .top-actions a.admin para que tenga EL MISMO estilo que el botón Autogestión */
+        .top-actions a.admin {
+          /* mismo estilo que .top-actions a */
+          display:inline-flex;
+          align-items:center;
+          gap:8px;
+          padding:8px 12px;
+          border-radius:8px;
+          text-decoration:none;
+          font-weight:700;
+          font-size:0.95rem;
+          color:#ffffff;
+          background:rgba(0,0,0,0.18);
+          border:1px solid rgba(255,255,255,0.08);
+        }
+        @media(max-width:600px){
+          .top-actions{ justify-content:center; padding:8px; }
+          .top-actions a{ padding:7px 10px; font-size:0.9rem; }
+        }
+
+        /* Añadido: estilos para cabecera / menú principal */
+        .site-header {
+          background: rgba(255,255,255,0.95);
+          border-bottom: 1px solid #e9e9e9;
+          position: sticky;
+          top: 0;
+          z-index: 1300;
+          backdrop-filter: blur(6px);
+        }
+        .site-header .container { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 20px; }
+        .site-brand { font-weight:800; color:#2e5d43; text-decoration:none; font-size:1.05rem; display:inline-flex; align-items:center; gap:10px; }
+        .main-nav { display:flex; gap:14px; align-items:center; }
+        .main-nav a {
+          color:#33403f;
+          text-decoration:none;
+          padding:8px 10px;
+          border-radius:8px;
+          font-weight:700;
+        }
+        .main-nav a:hover, .main-nav a:focus { background:#f0f6f2; color:#2e5d43; outline: none; }
+
+        /* Añadido: estilos para botones de acción en la cabecera */
+        .header-right { display:flex; align-items:center; gap:12px; }
+        .action-btn {
+          display:inline-flex;
+          align-items:center;
+          gap:8px;
+          padding:8px 12px;
+          border-radius:8px;
+          text-decoration:none;
+          font-weight:700;
+          font-size:0.95rem;
+          color:#ffffff;
+          background:rgba(0,0,0,0.18);
+          border:1px solid rgba(255,255,255,0.08);
+        }
+        .action-btn.admin {
+          display:inline-flex;
+          align-items:center;
+          gap:8px;
+          padding:8px 12px;
+          border-radius:8px;
+          text-decoration:none;
+          font-weight:700;
+          font-size:0.95rem;
+          color:#ffffff;
+          background:rgba(0,0,0,0.18);
+          border:1px solid rgba(255,255,255,0.08);
+        }
+
+        @media (max-width:720px){
+          .main-nav { gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+          .site-header .container { padding:8px 12px; }
+        }
+        @media(max-width:600px){
+          .header-right{ gap:8px; }
+          .action-btn{ padding:7px 10px; font-size:0.9rem; }
+        }
+
+        /* Mejorar visibilidad del icono de Instagram en el footer */
+        .footer-social {
+          display:flex;
+          justify-content:center;
+          align-items:center;
+          gap:10px;
+        }
+        .footer-social a {
+          display:inline-flex;
+          align-items:center;
+          justify-content:center;
+          width:48px;
+          height:48px;
+          border-radius:10px;
+          background:#2e5d43; /* color de marca para contraste */
+          box-shadow: 0 6px 18px rgba(46,93,67,0.25);
+          transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+          border: 2px solid rgba(255,255,255,0.06);
+          text-decoration:none;
+        }
+        .footer-social a:hover { transform: translateY(-3px) scale(1.04); box-shadow: 0 10px 26px rgba(46,93,67,0.30); }
+        .footer-social a:focus { outline: 3px solid rgba(46,93,67,0.18); outline-offset: 3px; }
+
+        /* Forzar fill del SVG a blanco y tamaño mayor */
+        .footer-social a svg { width:26px; height:26px; display:block; }
+        .footer-social a svg path, .footer-social a svg circle, .footer-social a svg rect { fill: #ffffff !important; }
+
+        /* --------------------------
+       Reglas responsive para menú
+       -------------------------- */
+    .hamburger-btn {
+      display: none;
+      background: transparent;
+      border: none;
+      width:44px;
+      height:44px;
+      align-items:center;
+      justify-content:center;
+      border-radius:8px;
+      cursor: pointer;
+    }
+    .hamburger-btn svg { width:20px; height:20px; display:block; stroke:#33403f; stroke-width:2; fill:none; }
+
+    .mobile-nav-panel {
+      position: fixed;
+      inset: 0 0 0 0;
+      background: #ffffff;
+      z-index: 1400;
+      transform: translateY(-100%);
+      transition: transform .26s cubic-bezier(.22,.9,.37,1);
+      padding: 78px 20px 20px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: none;
+    }
+    .mobile-nav-panel.open { transform: translateY(0); display: block; }
+    .mobile-nav-panel nav a {
+      display:block;
+      padding:12px 14px;
+      border-radius:10px;
+      color:#2e5d43;
+      text-decoration:none;
+      font-weight:700;
+      margin-bottom:8px;
+      background:#f5f7f5;
+    }
+    .mobile-actions { margin-top:14px; display:flex; flex-direction:column; gap:8px; }
+    .mobile-actions a {
+      display:inline-flex;
+      justify-content:center;
+      padding:10px 12px;
+      border-radius:10px;
+      text-decoration:none;
+      color:#fff;
+      background:#2e5d43;
+      font-weight:700;
+    }
+    .mobile-close-btn {
+      position:absolute; top:12px; right:12px; background:transparent; border:none; font-size:20px; cursor:pointer; color:#333;
+    }
+
+    /* breakpoint: ocultar nav desktop y mostrar hamburguesa */
+    @media (max-width: 720px) {
+      .main-nav { display: none !important; }
+      .action-btn { display: none !important; }
+      .hamburger-btn { display: inline-flex !important; }
+      .site-header .container { padding:8px 12px; gap:8px; }
+    }
+
+    /* Nuevo: integración + estado del sistema */
+        .integration-wrap { display:flex; gap:20px; align-items:flex-start; justify-content:space-between; padding:28px 0; }
+        .integration { flex:1; background:#fff; border-radius:12px; padding:18px; box-shadow:0 4px 18px rgba(0,0,0,0.06); }
+        .integration h4 { margin-top:0; color:#2e5d43; }
+        .integration p { margin:6px 0 12px 0; color:#444; }
+        .integration a.inline-link { color:#2e5d43; text-decoration:underline; font-weight:600; }
+        /* Nuevo: wrapper flotante con toggle + tarjeta colapsable */
+        .status-wrapper {
+          position: fixed;
+          left: 24px;
+          bottom: calc(24px + env(safe-area-inset-bottom));
+          right: auto;
+          z-index: 9999 !important;
+          display: flex !important;
+          align-items: flex-end;
+          gap: 12px;
+          pointer-events: auto;
+        }
+        .status-toggle {
+          width:56px; height:56px; border-radius:50%; background:#1e73e8; color:#fff; display:flex; align-items:center; justify-content:center;
+          box-shadow:0 10px 30px rgba(30,115,232,0.25); border: none; cursor: pointer; font-size:1.25rem;
+          z-index: 10000; line-height:0; pointer-events: auto;
+          border: 2px solid rgba(255,255,255,0.06);
+        }
+         /* asegurar tamaño del SVG interno */
+         .status-toggle svg { width: 24px; height: 24px; display:block; fill: #fff; }
+        .status-card {
+           width:320px; max-width: calc(100vw - 72px); background:#2e5d43; color:#fff; border-radius:12px; padding:12px 14px; text-align:left;
+           box-shadow:0 12px 30px rgba(46,93,67,0.18); transform-origin: left bottom; transition: transform 0.18s ease, opacity 0.18s ease;
+         }
+        /* animación puntual para localizar el icono al cargar */
+        @keyframes ch-pulse {
+          0% { transform: scale(1); }
+          50% { transform: scale(1.08); }
+          100% { transform: scale(1); }
+        }
+        .status-toggle.debug-pulse { animation: ch-pulse 1.1s ease; }
+
+         .status-card.collapsed { transform: scale(0.01); opacity: 0; pointer-events: none; }
+         .status-card.expanded { transform: scale(1); opacity: 1; pointer-events: auto; }
+         .status-card .sr-only { position:absolute; left:-9999px; top:auto; width:1px; height:1px; overflow:hidden; }
+          .status-pill { display:inline-block; padding:6px 10px; border-radius:999px; font-weight:700; margin-top:8px; }
+          .status-high { background:#8be58b; color:#0a2a09; }
+          .status-medium { background:#ffd166; color:#4a2f00; }
+          .status-low { background:#ff7b7b; color:#3b0000; }
+        @media (max-width:900px){
+          .integration-wrap{flex-direction:column;}
+          /* Centrar widget en móvil */
+          .status-wrapper { left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); justify-content: center; }
+           .status-card{ width: auto; min-width: 220px; }
+         }
+
+        /* Scroll suave para anclas internas */
+        html { scroll-behavior: smooth; }
+
+        /* Añadido: botones rápidos al inicio para Autogestión / Administrador */
+        .top-actions {
+          display:flex;
+          justify-content:flex-end;
+          gap:10px;
+          padding:10px 20px;
+          position:relative;
+          z-index:1200;
+        }
+        .top-actions a {
+          display:inline-flex;
+          align-items:center;
+          gap:8px;
+          padding:8px 12px;
+          border-radius:8px;
+          text-decoration:none;
+          font-weight:700;
+          font-size:0.95rem;
+          color:#ffffff;
+          background:rgba(0,0,0,0.18);
+          border:1px solid rgba(255,255,255,0.08);
+        }
+        /* Reemplazar la regla .top-actions a.admin para que tenga EL MISMO estilo que el botón Autogestión */
+        .top-actions a.admin {
+          /* mismo estilo que .top-actions a */
+          display:inline-flex;
+          align-items:center;
+          gap:8px;
+          padding:8px 12px;
+          border-radius:8px;
+          text-decoration:none;
+          font-weight:700;
+          font-size:0.95rem;
+          color:#ffffff;
+          background:rgba(0,0,0,0.18);
+          border:1px solid rgba(255,255,255,0.08);
+        }
+        @media(max-width:600px){
+          .top-actions{ justify-content:center; padding:8px; }
+          .top-actions a{ padding:7px 10px; font-size:0.9rem; }
+        }
+
+        /* Añadido: estilos para cabecera / menú principal */
+        .site-header {
+          background: rgba(255,255,255,0.95);
+          border-bottom: 1px solid #e9e9e9;
+          position: sticky;
+          top: 0;
+          z-index: 1300;
+          backdrop-filter: blur(6px);
+        }
+        .site-header .container { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 20px; }
+        .site-brand { font-weight:800; color:#2e5d43; text-decoration:none; font-size:1.05rem; display:inline-flex; align-items:center; gap:10px; }
+        .main-nav { display:flex; gap:14px; align-items:center; }
+        .main-nav a {
+          color:#33403f;
+          text-decoration:none;
+          padding:8px 10px;
+          border-radius:8px;
+          font-weight:700;
+        }
+        .main-nav a:hover, .main-nav a:focus { background:#f0f6f2; color:#2e5d43; outline: none; }
+
+        /* Añadido: estilos para botones de acción en la cabecera */
+        .header-right { display:flex; align-items:center; gap:12px; }
+        .action-btn {
+          display:inline-flex;
+          align-items:center;
+          gap:8px;
+          padding:8px 12px;
+          border-radius:8px;
+          text-decoration:none;
+          font-weight:700;
+          font-size:0.95rem;
+          color:#ffffff;
+          background:rgba(0,0,0,0.18);
+          border:1px solid rgba(255,255,255,0.08);
+        }
+        .action-btn.admin {
+          display:inline-flex;
+          align-items:center;
+          gap:8px;
+          padding:8px 12px;
+          border-radius:8px;
+          text-decoration:none;
+          font-weight:700;
+          font-size:0.95rem;
+          color:#ffffff;
+          background:rgba(0,0,0,0.18);
+          border:1px solid rgba(255,255,255,0.08);
+        }
+
+        @media (max-width:720px){
+          .main-nav { gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+          .site-header .container { padding:8px 12px; }
+        }
+        @media(max-width:600px){
+          .header-right{ gap:8px; }
+          .action-btn{ padding:7px 10px; font-size:0.9rem; }
+        }
+
+        /* Mejorar visibilidad del icono de Instagram en el footer */
+        .footer-social {
+          display:flex;
+          justify-content:center;
+          align-items:center;
+          gap:10px;
+        }
+        .footer-social a {
+          display:inline-flex;
+          align-items:center;
+          justify-content:center;
+          width:48px;
+          height:48px;
+          border-radius:10px;
+          background:#2e5d43; /* color de marca para contraste */
+          box-shadow: 0 6px 18px rgba(46,93,67,0.25);
+          transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+          border: 2px solid rgba(255,255,255,0.06);
+          text-decoration:none;
+        }
+        .footer-social a:hover { transform: translateY(-3px) scale(1.04); box-shadow: 0 10px 26px rgba(46,93,67,0.30); }
+        .footer-social a:focus { outline: 3px solid rgba(46,93,67,0.18); outline-offset: 3px; }
+
+        /* Forzar fill del SVG a blanco y tamaño mayor */
+        .footer-social a svg { width:26px; height:26px; display:block; }
+        .footer-social a svg path, .footer-social a svg circle, .footer-social a svg rect { fill: #ffffff !important; }
+
+        /* --------------------------
+       Reglas responsive para menú
+       -------------------------- */
+    .hamburger-btn {
+      display: none;
+      background: transparent;
+      border: none;
+      width:44px;
+      height:44px;
+      align-items:center;
+      justify-content:center;
+      border-radius:8px;
+      cursor: pointer;
+    }
+    .hamburger-btn svg { width:20px; height:20px; display:block; stroke:#33403f; stroke-width:2; fill:none; }
+
+    .mobile-nav-panel {
+      position: fixed;
+      inset: 0 0 0 0;
+      background: #ffffff;
+      z-index: 1400;
+      transform: translateY(-100%);
+      transition: transform .26s cubic-bezier(.22,.9,.37,1);
+      padding: 78px 20px 20px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: none;
+    }
+    .mobile-nav-panel.open { transform: translateY(0); display: block; }
+    .mobile-nav-panel nav a {
+      display:block;
+      padding:12px 14px;
+      border-radius:10px;
+      color:#2e5d43;
+      text-decoration:none;
+      font-weight:700;
+      margin-bottom:8px;
+      background:#f5f7f5;
+    }
+    .mobile-actions { margin-top:14px; display:flex; flex-direction:column; gap:8px; }
+    .mobile-actions a {
+      display:inline-flex;
+      justify-content:center;
+      padding:10px 12px;
+      border-radius:10px;
+      text-decoration:none;
+      color:#fff;
+      background:#2e5d43;
+      font-weight:700;
+    }
+    .mobile-close-btn {
+      position:absolute; top:12px; right:12px; background:transparent; border:none; font-size:20px; cursor:pointer; color:#333;
+    }
+
+    /* breakpoint: ocultar nav desktop y mostrar hamburguesa */
+    @media (max-width: 720px) {
+      .main-nav { display: none !important; }
+      .action-btn { display: none !important; }
+      .hamburger-btn { display: inline-flex !important; }
+      .site-header .container { padding:8px 12px; gap:8px; }
+    }
+
+    /* Nuevo: integración + estado del sistema */
+        .integration-wrap { display:flex; gap:20px; align-items:flex-start; justify-content:space-between; padding:28px 0; }
+        .integration { flex:1; background:#fff; border-radius:12px; padding:18px; box-shadow:0 4px 18px rgba(0,0,0,0.06); }
+        .integration h4 { margin-top:0; color:#2e5d43; }
+        .integration p { margin:6px 0 12px 0; color:#444; }
+        .integration a.inline-link { color:#2e5d43; text-decoration:underline; font-weight:600; }
+        /* Nuevo: wrapper flotante con toggle + tarjeta colapsable */
+        .status-wrapper {
+          position: fixed;
+          left: 24px;
+          bottom: calc(24px + env(safe-area-inset-bottom));
+          right: auto;
+          z-index: 9999 !important;
+          display: flex !important;
+          align-items: flex-end;
+          gap: 12px;
+          pointer-events: auto;
+        }
+        .status-toggle {
+          width:56px; height:56px; border-radius:50%; background:#1e73e8; color:#fff; display:flex; align-items:center; justify-content:center;
+          box-shadow:0 10px 30px rgba(30,115,232,0.25); border: none; cursor: pointer; font-size:1.25rem;
+          z-index: 10000; line-height:0; pointer-events: auto;
+          border: 2px solid rgba(255,255,255,0.06);
+        }
+         /* asegurar tamaño del SVG interno */
+         .status-toggle svg { width: 24px; height: 24px; display:block; fill: #fff; }
+        .status-card {
+           width:320px; max-width: calc(100vw - 72px); background:#2e5d43; color:#fff; border-radius:12px; padding:12px 14px; text-align:left;
+           box-shadow:0 12px 30px rgba(46,93,67,0.18); transform-origin: left bottom; transition: transform 0.18s ease, opacity 0.18s ease;
+         }
+        /* animación puntual para localizar el icono al cargar */
+        @keyframes ch-pulse {
+          0% { transform: scale(1); }
+          50% { transform: scale(1.08); }
+          100% { transform: scale(1); }
+        }
+        .status-toggle.debug-pulse { animation: ch-pulse 1.1s ease; }
+
+         .status-card.collapsed { transform: scale(0.01); opacity: 0; pointer-events: none; }
+         .status-card.expanded { transform: scale(1); opacity: 1; pointer-events: auto; }
+         .status-card .sr-only { position:absolute; left:-9999px; top:auto; width:1px; height:1px; overflow:hidden; }
+          .status-pill { display:inline-block; padding:6px 10px; border-radius:999px; font-weight:700; margin-top:8px; }
+          .status-high { background:#8be58b; color:#0a2a09; }
+          .status-medium { background:#ffd166; color:#4a2f00; }
+          .status-low { background:#ff7b7b; color:#3b0000; }
+        @media (max-width:900px){
+          .integration-wrap{flex-direction:column;}
+          /* Centrar widget en móvil */
+          .status-wrapper { left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); justify-content: center; }
+           .status-card{ width: auto; min-width: 220px; }
+         }
+
+        /* Scroll suave para anclas internas */
+        html { scroll-behavior: smooth; }
+
+        /* Añadido: botones rápidos al inicio para Autogestión / Administrador */
+        .top-actions {
+          display:flex;
+          justify-content:flex-end;
+          gap:10px;
+          padding:10px 20px;
+          position:relative;
+          z-index:1200;
+        }
+        .top-actions a {
+          display:inline-flex;
+          align-items:center;
+          gap:8px;
+          padding:8px 12px;
+          border-radius:8px;
+          text-decoration:none;
+          font-weight:700;
+          font-size:0.95rem;
+          color:#ffffff;
+          background:rgba(0,0,0,0.18);
+          border:1px solid rgba(255,255,255,0.08);
+        }
+        /* Reemplazar la regla .top-actions a.admin para que tenga EL MISMO estilo que el botón Autogestión */
+        .top-actions a.admin {
+          /* mismo estilo que .top-actions a */
+          display:inline-flex;
+          align-items:center;
+          gap:8px;
+          padding:8px 12px;
+          border-radius:8px;
+          text-decoration:none;
+          font-weight:700;
+          font-size:0.95rem;
+          color:#ffffff;
+          background:rgba(0,0,0,0.18);
+          border:1px solid rgba(255,255,255,0.08);
+        }
+        @media(max-width:600px){
+          .top-actions{ justify-content:center; padding:8px; }
+          .top-actions a{ padding:7px 10px; font-size:0.9rem; }
+        }
+
+        /* Añadido: estilos para cabecera / menú principal */
+        .site-header {
+          background: rgba(255,255,255,0.95);
+          border-bottom: 1px solid #e9e9e9;
+          position: sticky;
+          top: 0;
+          z-index: 1300;
+          backdrop-filter: blur(6px);
+        }
+        .site-header .container { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 20px; }
+        .site-brand { font-weight:800; color:#2e5d43; text-decoration:none; font-size:1.05rem; display:inline-flex; align-items:center; gap:10px; }
+        .main-nav { display:flex; gap:14px; align-items:center; }
+        .main-nav a {
+          color:#33403f;
+          text-decoration:none;
+          padding:8px 10px;
+          border-radius:8px;
+          font-weight:700;
+        }
+        .main-nav a:hover, .main-nav a:focus { background:#f0f6f2; color:#2e5d43; outline: none; }
+
+        /* Añadido: estilos para botones de acción en la cabecera */
+        .header-right { display:flex; align-items:center; gap:12px; }
+        .action-btn {
+          display:inline-flex;
+          align-items:center;
+          gap:8px;
+          padding:8px 12px;
+          border-radius:8px;
+          text-decoration:none;
+          font-weight:700;
+          font-size:0.95rem;
+          color:#ffffff;
+          background:rgba(0,0,0,0.18);
+          border:1px solid rgba(255,255,255,0.08);
+        }
+        .action-btn.admin {
+          display:inline-flex;
+          align-items:center;
+          gap:8px;
+          padding:8px 12px;
+          border-radius:8px;
+          text-decoration:none;
+          font-weight:700;
+          font-size:0.95rem;
+          color:#ffffff;
+          background:rgba(0,0,0,0.18);
+          border:1px solid rgba(255,255,255,0.08);
+        }
+
+        @media (max-width:720px){
+          .main-nav { gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+          .site-header .container { padding:8px 12px; }
+        }
+        @media(max-width:600px){
+          .header-right{ gap:8px; }
+          .action-btn{ padding:7px 10px; font-size:0.9rem; }
+        }
+
+        /* Mejorar visibilidad del icono de Instagram en el footer */
+        .footer-social {
+          display:flex;
+          justify-content:center;
+          align-items:center;
+          gap:10px;
+        }
+        .footer-social a {
+          display:inline-flex;
+          align-items:center;
+          justify-content:center;
+          width:48px;
+          height:48px;
+          border-radius:10px;
+          background:#2e5d43; /* color de marca para contraste */
+          box-shadow: 0 6px 18px rgba(46,93,67,0.25);
+          transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+          border: 2px solid rgba(255,255,255,0.06);
+          text-decoration:none;
+        }
+        .footer-social a:hover { transform: translateY(-3px) scale(1.04); box-shadow: 0 10px 26px rgba(46,93,67,0.30); }
+        .footer-social a:focus { outline: 3px solid rgba(46,93,67,0.18); outline-offset: 3px; }
+
+        /* Forzar fill del SVG a blanco y tamaño mayor */
+        .footer-social a svg { width:26px; height:26px; display:block; }
+        .footer-social a svg path, .footer-social a svg circle, .footer-social a svg rect { fill: #ffffff !important; }
+
+        /* --------------------------
+       Reglas responsive para menú
+       -------------------------- */
+    .hamburger-btn {
+      display: none;
+      background: transparent;
+      border: none;
+      width:44px;
+      height:44px;
+      align-items:center;
+      justify-content:center;
+      border-radius:8px;
+      cursor: pointer;
+    }
+    .hamburger-btn svg { width:20px; height:20px; display:block; stroke:#33403f; stroke-width:2; fill:none; }
+
+    .mobile-nav-panel {
+      position: fixed;
+      inset: 0 0 0 0;
+      background: #ffffff;
+      z-index: 1400;
+      transform: translateY(-100%);
+      transition: transform .26s cubic-bezier(.22,.9,.37,1);
+      padding: 78px 20px 20px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: none;
+    }
+    .mobile-nav-panel.open { transform: translateY(0); display: block; }
+    .mobile-nav-panel nav a {
+      display:block;
+      padding:12px 14px;
+      border-radius:10px;
+      color:#2e5d43;
+      text-decoration:none;
+      font-weight:700;
+      margin-bottom:8px;
+      background:#f5f7f5;
+    }
+    .mobile-actions { margin-top:14px; display:flex; flex-direction:column; gap:8px; }
+    .mobile-actions a {
+      display:inline-flex;
+      justify-content:center;
+      padding:10px 12px;
+      border-radius:10px;
+      text-decoration:none;
+      color:#fff;
+      background:#2e5d43;
+      font-weight:700;
+    }
+    .mobile-close-btn {
+      position:absolute; top:12px; right:12px; background:transparent; border:none; font-size:20px; cursor:pointer; color:#333;
+    }
+
+    /* breakpoint: ocultar nav desktop y mostrar hamburguesa */
+    @media (max-width: 720px) {
+      .main-nav { display: none !important; }
+      .action-btn { display: none !important; }
+      .hamburger-btn { display: inline-flex !important; }
+      .site-header .container { padding:8px 12px; gap:8px; }
+    }
+
+    /* Nuevo: integración + estado del sistema */
+        .integration-wrap { display:flex; gap:20px; align-items:flex-start; justify-content:space-between; padding:28px 0; }
+        .integration { flex:1; background:#fff; border-radius:12px; padding:18px; box-shadow:0 4px 18px rgba(0,0,0,0.06); }
+        .integration h4 { margin-top:0; color:#2e5d43; }
+        .integration p { margin:6px 0 12px 0; color:#444; }
+        .integration a.inline-link { color:#2e5d43; text-decoration:underline; font-weight:600; }
+        /* Nuevo: wrapper flotante con toggle + tarjeta colapsable */
+        .status-wrapper {
+          position: fixed;
+          left: 24px;
+          bottom: calc(24px + env(safe-area-inset-bottom));
+          right: auto;
+          z-index: 9999 !important;
+          display: flex !important;
+          align-items: flex-end;
+          gap: 12px;
+          pointer-events: auto;
+        }
+        .status-toggle {
+          width:56px; height:56px; border-radius:50%; background:#1e73e8; color:#fff; display:flex; align-items:center; justify-content:center;
+          box-shadow:0 10px 30px rgba(30,115,232,0.25); border: none; cursor: pointer; font-size:1.25rem;
+          z-index: 10000; line-height:0; pointer-events: auto;
+          border: 2px solid rgba(255,255,255,0.06);
+        }
+         /* asegurar tamaño del SVG interno */
+         .status-toggle svg { width: 24px; height: 24px; display:block; fill: #fff; }
+        .status-card {
+           width:320px; max-width: calc(100vw - 72px); background:#2e5d43; color:#fff; border-radius:12px; padding:12px 14px; text-align:left;
+           box-shadow:0 12px 30px rgba(46,93,67,0.18); transform-origin: left bottom; transition: transform 0.18s ease, opacity 0.18s ease;
+         }
+        /* animación puntual para localizar el icono al cargar */
+        @keyframes ch-pulse {
+          0% { transform: scale(1); }
+          50% { transform: scale(1.08); }
+          100% { transform: scale(1); }
+        }
+        .status-toggle.debug-pulse { animation: ch-pulse 1.1s ease; }
+
+         .status-card.collapsed { transform: scale(0.01); opacity: 0; pointer-events: none; }
+         .status-card.expanded { transform: scale(1); opacity: 1; pointer-events: auto; }
+         .status-card .sr-only { position:absolute; left:-9999px; top:auto; width:1px; height:1px; overflow:hidden; }
+          .status-pill { display:inline-block; padding:6px 10px; border-radius:999px; font-weight:700; margin-top:8px; }
+          .status-high { background:#8be58b; color:#0a2a09; }
+          .status-medium { background:#ffd166; color:#4a2f00; }
+          .status-low { background:#ff7b7b; color:#3b0000; }
+        @media (max-width:900px){
+          .integration-wrap{flex-direction:column;}
+          /* Centrar widget en móvil */
+          .status-wrapper { left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); justify-content: center; }
+           .status-card{ width: auto; min-width: 220px; }
+         }
+
+        /* Scroll suave para anclas internas */
+        html { scroll-behavior: smooth; }
+
+        /* Añadido: botones rápidos al inicio para Autogestión / Administrador */
+        .top-actions {
+          display:flex;
+          justify-content:flex-end;
+          gap:10px;
+          padding:10px 20px;
+          position:relative;
+          z-index:1200;
+        }
+        .top-actions a {
+          display:inline-flex;
+          align-items:center;
+          gap:8px;
+          padding:8px 12px;
+          border-radius:8px;
+          text-decoration:none;
+          font-weight:700;
+          font-size:0.95rem;
+          color:#ffffff;
+          background:rgba(0,0,0,0.18);
+          border:1px solid rgba(255,255,255,0.08);
+        }
+        /* Reemplazar la regla .top-actions a.admin para que tenga EL MISMO estilo que el botón Autogestión */
+        .top-actions a.admin {
+          /* mismo estilo que .top-actions a */
+          display:inline-flex;
+          align-items:center;
+          gap:8px;
+          padding:8px 12px;
+          border-radius:8px;
+          text-decoration:none;
+          font-weight:700;
+          font-size:0.95rem;
+          color:#ffffff;
+          background:rgba(0,0,0,0.18);
+          border:1px solid rgba(255,255,255,0.08);
+        }
+        @media(max-width:600px){
+          .top-actions{ justify-content:center; padding:8px; }
+          .top-actions a{ padding:7px 10px; font-size:0.9rem; }
+        }
+
+        /* Añadido: estilos para cabecera / menú principal */
+        .site-header {
+          background: rgba(255,255,255,0.95);
+          border-bottom: 1px solid #e9e9e9;
+          position: sticky;
+          top: 0;
+          z-index: 1300;
+          backdrop-filter: blur(6px);
+        }
+        .site-header .container { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 20px; }
+        .site-brand { font-weight:800; color:#2e5d43; text-decoration:none; font-size:1.05rem; display:inline-flex; align-items:center; gap:10px; }
+        .main-nav { display:flex; gap:14px; align-items:center; }
+        .main-nav a {
+          color:#33403f;
+          text-decoration:none;
+          padding:8px 10px;
+          border-radius:8px;
+          font-weight:700;
+        }
+        .main-nav a:hover, .main-nav a:focus { background:#f0f6f2; color:#2e5d43; outline: none; }
+
+        /* Añadido: estilos para botones de acción en la cabecera */
+        .header-right { display:flex; align-items:center; gap:12px; }
+        .action-btn {
+          display:inline-flex;
+          align-items:center;
+          gap:8px;
+          padding:8px 12px;
+          border-radius:8px;
+          text-decoration:none;
+          font-weight:700;
+          font-size:0.95rem;
+          color:#ffffff;
+          background:rgba(0,0,0,0.18);
+          border:1px solid rgba(255,255,255,0.08);
+        }
+        .action-btn.admin {
+          display:inline-flex;
+          align-items:center;
+          gap:8px;
+          padding:8px 12px;
+          border-radius:8px;
+          text-decoration:none;
+          font-weight:700;
+          font-size:0.95rem;
+          color:#ffffff;
+          background:rgba(0,0,0,0.18);
+          border:1px solid rgba(255,255,255,0.08);
+        }
+
+        @media (max-width:720px){
+          .main-nav { gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+          .site-header .container { padding:8px 12px; }
+        }
+        @media(max-width:600px){
+          .header-right{ gap:8px; }
+          .action-btn{ padding:7px 10px; font-size:0.9rem; }
+        }
+
+        /* Mejorar visibilidad del icono de Instagram en el footer */
+        .footer-social {
+          display:flex;
+          justify-content:center;
+          align-items:center;
+          gap:10px;
+        }
+        .footer-social a {
+          display:inline-flex;
+          align-items:center;
+          justify-content:center;
+          width:48px;
+          height:48px;
+          border-radius:10px;
+          background:#2e5d43; /* color de marca para contraste */
+          box-shadow: 0 6px 18px rgba(46,93,67,0.25);
+          transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+          border: 2px solid rgba(255,255,255,0.06);
+          text-decoration:none;
+        }
+        .footer-social a:hover { transform: translateY(-3px) scale(1.04); box-shadow: 0 10px 26px rgba(46,93,67,0.30); }
+        .footer-social a:focus { outline: 3px solid rgba(46,93,67,0.18); outline-offset: 3px; }
+
+        /* Forzar fill del SVG a blanco y tamaño mayor */
+        .footer-social a svg { width:26px; height:26px; display:block; }
+        .footer-social a svg path, .footer-social a svg circle, .footer-social a svg rect { fill: #ffffff !important; }
+
+        /* --------------------------
+       Reglas responsive para menú
+       -------------------------- */
+    .hamburger-btn {
+      display: none;
+      background: transparent;
+      border: none;
+      width:44px;
+      height:44px;
+      align-items:center;
+      justify-content:center;
+      border-radius:8px;
+      cursor: pointer;
+    }
+    .hamburger-btn svg { width:20px; height:20px; display:block; stroke:#33403f; stroke-width:2; fill:none; }
+
+    .mobile-nav-panel {
+      position: fixed;
+      inset: 0 0 0 0;
+      background: #ffffff;
+      z-index: 1400;
+      transform: translateY(-100%);
+      transition: transform .26s cubic-bezier(.22,.9,.37,1);
+      padding: 78px 20px 20px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: none;
+    }
+    .mobile-nav-panel.open { transform: translateY(0); display: block; }
+    .mobile-nav-panel nav a {
+      display:block;
+      padding:12px 14px;
+      border-radius:10px;
+      color:#2e5d43;
+      text-decoration:none;
+      font-weight:700;
+      margin-bottom:8px;
+      background:#f5f7f5;
+    }
+    .mobile-actions { margin-top:14px; display:flex; flex-direction:column; gap:8px; }
+    .mobile-actions a {
+      display:inline-flex;
+      justify-content:center;
+      padding:10px 12px;
+      border-radius:10px;
+      text-decoration:none;
+      color:#fff;
+      background:#2e5d43;
+      font-weight:700;
+    }
+    .mobile-close-btn {
+      position:absolute; top:12px; right:12px; background:transparent; border:none; font-size:20px; cursor:pointer; color:#333;
+    }
+
+    /* breakpoint: ocultar nav desktop y mostrar hamburguesa */
+    @media (max-width: 720px) {
+      .main-nav { display: none !important; }
+      .action-btn { display: none !important; }
+      .hamburger-btn { display: inline-flex !important; }
+      .site-header .container { padding:8px 12px; gap:8px; }
+    }
+
+    /* Nuevo: integración + estado del sistema */
+        .integration-wrap { display:flex; gap:20px; align-items:flex-start; justify-content:space-between; padding:28px 0; }
+        .integration { flex:1; background:#fff; border-radius:12px; padding:18px; box-shadow:0 4px 18px rgba(0,0,0,0.06); }
+        .integration h4 { margin-top:0; color:#2e5d43; }
+        .integration p { margin:6px 0 12px 0; color:#444; }
+        .integration a.inline-link { color:#2e5d43; text-decoration:underline; font-weight:600; }
+        /* Nuevo: wrapper flotante con toggle + tarjeta colapsable */
+        .status-wrapper {
+          position: fixed;
+          left: 24px;
+          bottom: calc(24px + env(safe-area-inset-bottom));
+          right: auto;
+          z-index: 9999 !important;
+          display: flex !important;
+          align-items: flex-end;
+          gap: 12px;
+          pointer-events: auto;
+        }
+        .status-toggle {
+          width:56px; height:56px; border-radius:50%; background:#1e73e8; color:#fff; display:flex; align-items:center; justify-content:center;
+          box-shadow:0 10px 30px rgba(30,115,232,0.25); border: none; cursor: pointer; font-size:1.25rem;
+          z-index: 10000; line-height:0; pointer-events: auto;
+          border: 2px solid rgba(255,255,255,0.06);
+        }
+         /* asegurar tamaño del SVG interno */
+         .status-toggle svg { width: 24px; height: 24px; display:block; fill: #fff; }
+        .status-card {
+           width:320px; max-width: calc(100vw - 72px); background:#2e5d43; color:#fff; border-radius:12px; padding:12px 14px; text-align:left;
+           box-shadow:0 12px 30px rgba(46,93,67,0.18); transform-origin: left bottom; transition: transform 0.18s ease, opacity 0.18s ease;
+         }
+        /* animación puntual para localizar el icono al cargar */
+        @keyframes ch-pulse {
+          0% { transform: scale(1); }
+          50% { transform: scale(1.08); }
+          100% { transform: scale(1); }
+        }
+        .status-toggle.debug-pulse { animation: ch-pulse 1.1s ease; }
+
+         .status-card.collapsed { transform: scale(0.01); opacity: 0; pointer-events: none; }
+         .status-card.expanded { transform: scale(1); opacity: 1; pointer-events: auto; }
+         .status-card .sr-only { position:absolute; left:-9999px; top:auto; width:1px; height:1px; overflow:hidden; }
+          .status-pill { display:inline-block; padding:6px 10px; border-radius:999px; font-weight:700; margin-top:8px; }
+          .status-high { background:#8be58b; color:#0a2a09; }
+          .status-medium { background:#ffd166; color:#4a2f00; }
+          .status-low { background:#ff7b7b; color:#3b0000; }
+        @media (max-width:900px){
+          .integration-wrap{flex-direction:column;}
+          /* Centrar widget en móvil */
+          .status-wrapper { left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); justify-content: center; }
+           .status-card{ width: auto; min-width: 220px; }
+         }
+
+        /* Scroll suave para anclas internas */
+        html { scroll-behavior: smooth; }
+
+        /* Añadido: botones rápidos al inicio para Autogestión / Administrador */
+        .top-actions {
+          display:flex;
+          justify-content:flex-end;
+          gap:10px;
+          padding:10px 20px;
+          position:relative;
+          z-index:1200;
+        }
+        .top-actions a {
+          display:inline-flex;
+          align-items:center;
+          gap:8px;
+          padding:8px 12px;
+          border-radius:8px;
+          text-decoration:none;
+          font-weight:700;
+          font-size:0.95rem;
+          color:#ffffff;
+          background:rgba(0,0,0,0.18);
+          border:1px solid rgba(255,255,255,0.08);
+        }
+        /* Reemplazar la regla .top-actions a.admin para que tenga EL MISMO estilo que el botón Autogestión */
+        .top-actions a.admin {
+          /* mismo estilo que .top-actions a */
+          display:inline-flex;
+          align-items:center;
+          gap:8px;
+          padding:8px 12px;
+          border-radius:8px;
+          text-decoration:none;
+          font-weight:700;
+          font-size:0.95rem;
+          color:#ffffff;
+          background:rgba(0,0,0,0.18);
+          border:1px solid rgba(255,255,255,0.08);
+        }
+        @media(max-width:600px){
+          .top-actions{ justify-content:center; padding:8px; }
+          .top-actions a{ padding:7px 10px; font-size:0.9rem; }
+        }
+
+        /* Añadido: estilos para cabecera / menú principal */
+        .site-header {
+          background: rgba(255,255,255,0.95);
+          border-bottom: 1px solid #e9e9e9;
+          position: sticky;
+          top: 0;
+          z-index: 1300;
+          backdrop-filter: blur(6px);
+        }
+        .site-header .container { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 20px; }
+        .site-brand { font-weight:800; color:#2e5d43; text-decoration:none; font-size:1.05rem; display:inline-flex; align-items:center; gap:10px; }
+        .main-nav { display:flex; gap:14px; align-items:center; }
+        .main-nav a {
+          color:#33403f;
+          text-decoration:none;
+          padding:8px 10px;
+          border-radius:8px;
+          font-weight:700;
+        }
+        .main-nav a:hover, .main-nav a:focus { background:#f0f6f2; color:#2e5d43; outline: none; }
+
+        /* Añadido: estilos para botones de acción en la cabecera */
+        .header-right { display:flex; align-items:center; gap:12px; }
+        .action-btn {
+          display:inline-flex;
+          align-items:center;
+          gap:8px;
+          padding:8px 12px;
+          border-radius:8px;
+          text-decoration:none;
+          font-weight:700;
+          font-size:0.95rem;
+          color:#ffffff;
+          background:rgba(0,0,0,0.18);
+          border:1px solid rgba(255,255,255,0.08);
+        }
+        .action-btn.admin {
+          display:inline-flex;
+          align-items:center;
+          gap:8px;
+          padding:8px 12px;
+          border-radius:8px;
+          text-decoration:none;
+          font-weight:700;
+          font-size:0.95rem;
+          color:#ffffff;
+          background:rgba(0,0,0,0.18);
+          border:1px solid rgba(255,255,255,0.08);
+        }
+
+        @media (max-width:720px){
+          .main-nav { gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+          .site-header .container { padding:8px 12px; }
+        }
+        @media(max-width:600px){
+          .header-right{ gap:8px; }
+          .action-btn{ padding:7px 10px; font-size:0.9rem; }
+        }
+
+        /* Mejorar visibilidad del icono de Instagram en el footer */
+        .footer-social {
+          display:flex;
+          justify-content:center;
+          align-items:center;
+          gap:10px;
+        }
+        .footer-social a {
+          display:inline-flex;
+          align-items:center;
+          justify-content:center;
+          width:48px;
+          height:48px;
+          border-radius:10px;
+          background:#2e5d43; /* color de marca para contraste */
+          box-shadow: 0 6px 18px rgba(46,93,67,0.25);
+          transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+          border: 2px solid rgba(255,255,255,0.06);
+          text-decoration:none;
+        }
+        .footer-social a:hover { transform: translateY(-3px) scale(1.04); box-shadow: 0 10px 26px rgba(46,93,67,0.30); }
+        .footer-social a:focus { outline: 3px solid rgba(46,93,67,0.18); outline-offset: 3px; }
+
+        /* Forzar fill del SVG a blanco y tamaño mayor */
+        .footer-social a svg { width:26px; height:26px; display:block; }
+        .footer-social a svg path, .footer-social a svg circle, .footer-social a svg rect { fill: #ffffff !important; }
+
+        /* --------------------------
+       Reglas responsive para menú
+       -------------------------- */
+    .hamburger-btn {
+      display: none;
+      background: transparent;
+      border: none;
+      width:44px;
+      height:44px;
+      align-items:center;
+      justify-content:center;
+      border-radius:8px;
+      cursor: pointer;
+    }
+    .hamburger-btn svg { width:20px; height:20px; display:block; stroke:#33403f; stroke-width:2; fill:none; }
+
+    .mobile-nav-panel {
+      position: fixed;
+      inset: 0 0 0 0;
+      background: #ffffff;
+      z-index: 1400;
+      transform: translateY(-100%);
+      transition: transform .26s cubic-bezier(.22,.9,.37,1);
+      padding: 78px 20px 20px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: none;
+    }
+    .mobile-nav-panel.open { transform: translateY(0); display: block; }
+    .mobile-nav-panel nav a {
+      display:block;
+      padding:12px 14px;
+      border-radius:10px;
+      color:#2e5d43;
+      text-decoration:none;
+      font-weight:700;
+      margin-bottom:8px;
+      background:#f5f7f5;
+    }
+    .mobile-actions { margin-top:14px; display:flex; flex-direction:column; gap:8px; }
+    .mobile-actions a {
+      display:inline-flex;
+      justify-content:center;
+      padding:10px 12px;
+      border-radius:10px;
+      text-decoration:none;
+      color:#fff;
+      background:#2e5d43;
+      font-weight:700;
+    }
+    .mobile-close-btn {
+      position:absolute; top:12px; right:12px; background:transparent; border:none; font-size:20px; cursor:pointer; color:#333;
+    }
+
+    /* breakpoint: ocultar nav desktop y mostrar hamburguesa */
+    @media (max-width: 720px) {
+      .main-nav { display: none !important; }
+      .action-btn { display: none !important; }
+      .hamburger-btn { display: inline-flex !important; }
+      .site-header .container { padding:8px 12px; gap:8px; }
+    }
+
+    /* Nuevo: integración + estado del sistema */
+        .integration-wrap { display:flex; gap:20px; align-items:flex-start; justify-content:space-between; padding:28px 0; }
+        .integration { flex:1; background:#fff; border-radius:12px; padding:18px; box-shadow:0 4px 18px rgba(0,0,0,0.06); }
+        .integration h4 { margin-top:0; color:#2e5d43; }
+        .integration p { margin:6px 0 12px 0; color:#444; }
+        .integration a.inline-link { color:#2e5d43; text-decoration:underline; font-weight:600; }
+        /* Nuevo: wrapper flotante con toggle + tarjeta colapsable */
+        .status-wrapper {
+          position: fixed;
+          left: 24px;
+          bottom: calc(24px + env(safe-area-inset-bottom));
+          right: auto;
+          z-index: 9999 !important;
+          display: flex !important;
+          align-items: flex-end;
+          gap: 12px;
+          pointer-events: auto;
+        }
+        .status-toggle {
+          width:56px; height:56px; border-radius:50%; background:#1e73e8; color:#fff; display:flex; align-items:center; justify-content:center;
+          box-shadow:0 10px 30px rgba(30,115,232,0.25); border: none; cursor: pointer; font-size:1.25rem;
+          z-index: 10000; line-height:0; pointer-events: auto;
+          border: 2px solid rgba(255,255,255,0.06);
+        }
+         /* asegurar tamaño del SVG interno */
+         .status-toggle svg { width: 24px; height: 24px; display:block; fill: #fff; }
+        .status-card {
+           width:320px; max-width: calc(100vw - 72px); background:#2e5d43; color:#fff; border-radius:12px; padding:12px 14px; text-align:left;
+           box-shadow:0 12px 30px rgba(46,93,67,0.18); transform-origin: left bottom; transition: transform 0.18s ease, opacity 0.18s ease;
+         }
+        /* animación puntual para localizar el icono al cargar */
+        @keyframes ch-pulse {
+          0% { transform: scale(1); }
+          50% { transform: scale(1.08); }
+          100% { transform: scale(1); }
+        }
+        .status-toggle.debug-pulse { animation: ch-pulse 1.1s ease; }
+
+         .status-card.collapsed { transform: scale(0.01); opacity: 0; pointer-events: none; }
+         .status-card.expanded { transform: scale(1); opacity: 1; pointer-events: auto; }
+         .status-card .sr-only { position:absolute; left:-9999px; top:auto; width:1px; height:1px; overflow:hidden; }
+          .status-pill { display:inline-block; padding:6px 10px; border-radius:999px; font-weight:700; margin-top:8px; }
+          .status-high { background:#8be58b; color:#0a2a09; }
+          .status-medium { background:#ffd166; color:#4a2f00; }
+          .status-low { background:#ff7b7b; color:#3b0000; }
+        @media (max-width:900px){
+          .integration-wrap{flex-direction:column;}
+          /* Centrar widget en móvil */
+          .status-wrapper { left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); justify-content: center; }
+           .status-card{ width: auto; min-width: 220px; }
+         }
+
+        /* Scroll suave para anclas internas */
+        html { scroll-behavior: smooth; }
+
+        /* Añadido: botones rápidos al inicio para Autogestión / Administrador */
+        .top-actions {
+          display:flex;
+          justify-content:flex-end;
+          gap:10px;
+          padding:10px 20px;
+          position:relative;
+          z-index:1200;
+        }
+        .top-actions a {
+          display:inline-flex;
+          align-items:center;
+          gap:8px;
+          padding:8px 12px;
+          border-radius:8px;
+          text-decoration:none;
+          font-weight:700;
+          font-size:0.95rem;
+          color:#ffffff;
+          background:rgba(0,0,0,0.18);
+          border:1px solid rgba(255,255,255,0.08);
+        }
+        /* Reemplazar la regla .top-actions a.admin para que tenga EL MISMO estilo que el botón Autogestión */
+        .top-actions a.admin {
+          /* mismo estilo que .top-actions a */
+          display:inline-flex;
+          align-items:center;
+          gap:8px;
+          padding:8px 12px;
+          border-radius:8px;
+          text-decoration:none;
+          font-weight:700;
+          font-size:0.95rem;
+          color:#ffffff;
+          background:rgba(0,0,0,0.18);
+          border:1px solid rgba(255,255,255,0.08);
+        }
+        @media(max-width:600px){
+          .top-actions{ justify-content:center; padding:8px; }
+          .top-actions a{ padding:7px 10px; font-size:0.9rem; }
+        }
+
+        /* Añadido: estilos para cabecera / menú principal */
+        .site-header {
+          background: rgba(255,255,255,0.95);
+          border-bottom: 1px solid #e9e9e9;
+          position: sticky;
+          top: 0;
+          z-index: 1300;
+          backdrop-filter: blur(6px);
+        }
+        .site-header .container { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 20px; }
+        .site-brand { font-weight:800; color:#2e5d43; text-decoration:none; font-size:1.05rem; display:inline-flex; align-items:center; gap:10px; }
+        .main-nav { display:flex; gap:14px; align-items:center; }
+        .main-nav a {
+          color:#33403f;
+          text-decoration:none;
+          padding:8px 10px;
+          border-radius:8px;
+          font-weight:700;
+        }
+        .main-nav a:hover, .main-nav a:focus { background:#f0f6f2; color:#2e5d43; outline: none; }
+
+        /* Añadido: estilos para botones de acción en la cabecera */
+        .header-right { display:flex; align-items:center; gap:12px; }
+        .action-btn {
+          display:inline-flex;
+          align-items:center;
+          gap:8px;
+          padding:8px 12px;
+          border-radius:8px;
+          text-decoration:none;
+          font-weight:700;
+          font-size:0.95rem;
+          color:#ffffff;
+          background:rgba(0,0,0,0.18);
+          border:1px solid rgba(255,255,255,0.08);
+        }
+        .action-btn.admin {
+          display:inline-flex;
+          align-items:center;
+          gap:8px;
+          padding:8px 12px;
+          border-radius:8px;
+          text-decoration:none;
+          font-weight:700;
+          font-size:0.95rem;
+          color:#ffffff;
+          background:rgba(0,0,0,0.18);
+          border:1px solid rgba(255,255,255,0.08);
+        }
+
+        @media (max-width:720px){
+          .main-nav { gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+          .site-header .container { padding:8px 12px; }
+        }
+        @media(max-width:600px){
+          .header-right{ gap:8px; }
+          .action-btn{ padding:7px 10px; font-size:0.9rem; }
+        }
+
+        /* Mejorar visibilidad del icono de Instagram en el footer */
+        .footer-social {
+          display:flex;
+          justify-content:center;
+          align-items:center;
+          gap:10px;
+        }
+        .footer-social a {
+          display:inline-flex;
+          align-items:center;
+          justify-content:center;
+          width:48px;
+          height:48px;
+          border-radius:10px;
+          background:#2e5d43; /* color de marca para contraste */
+          box-shadow: 0 6px 18px rgba(46,93,67,0.25);
+          transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+          border: 2px solid rgba(255,255,255,0.06);
+          text-decoration:none;
+        }
+        .footer-social a:hover { transform: translateY(-3px) scale(1.04); box-shadow: 0 10px 26px rgba(46,93,67,0.30); }
+        .footer-social a:focus { outline: 3px solid rgba(46,93,67,0.18); outline-offset: 3px; }
+
+        /* Forzar fill del SVG a blanco y tamaño mayor */
+        .footer-social a svg { width:26px; height:26px; display:block; }
+        .footer-social a svg path, .footer-social a svg circle, .footer-social a svg rect { fill: #ffffff !important; }
+
+        /* --------------------------
+       Reglas responsive para menú
+       -------------------------- */
+    .hamburger-btn {
+      display: none;
+      background: transparent;
+      border: none;
+      width:44px;
+      height:44px;
+      align-items:center;
+      justify-content:center;
+      border-radius:8px;
+      cursor: pointer;
+    }
+    .hamburger-btn svg { width:20px; height:20px; display:block; stroke:#33403f; stroke-width:2; fill:none; }
+
+    .mobile-nav-panel {
+      position: fixed;
+      inset: 0 0 0 0;
+      background: #ffffff;
+      z-index: 1400;
+      transform: translateY(-100%);
+      transition: transform .26s cubic-bezier(.22,.9,.37,1);
+      padding: 78px 20px 20px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: none;
+    }
+    .mobile-nav-panel.open { transform: translateY(0); display: block; }
+    .mobile-nav-panel nav a {
+      display:block;
+      padding:12px 14px;
+      border-radius:10px;
+      color:#2e5d43;
+      text-decoration:none;
+      font-weight:700;
+      margin-bottom:8px;
+      background:#f5f7f5;
+    }
+    .mobile-actions { margin-top:14px; display:flex; flex-direction:column; gap:8px; }
+    .mobile-actions a {
+      display:inline-flex;
+      justify-content:center;
+      padding:10px 12px;
+      border-radius:10px;
+      text-decoration:none;
+      color:#fff;
+      background:#2e5d43;
+      font-weight:700;
+    }
+    .mobile-close-btn {
+      position:absolute; top:12px; right:12px; background:transparent; border:none; font-size:20px; cursor:pointer; color:#333;
+    }
+
+    /* breakpoint: ocultar nav desktop y mostrar hamburguesa */
+    @media (max-width: 720px) {
+      .main-nav { display: none !important; }
+      .action-btn { display: none !important; }
+      .hamburger-btn { display: inline-flex !important; }
+      .site-header .container { padding:8px 12px; gap:8px; }
+    }
+
+    /* Nuevo: integración + estado del sistema */
+        .integration-wrap { display:flex; gap:20px; align-items:flex-start; justify-content:space-between; padding:28px 0; }
+        .integration { flex:1; background:#fff; border-radius:12px; padding:18px; box-shadow:0 4px 18px rgba(0,0,0,0.06); }
+        .integration h4 { margin-top:0; color:#2e5d43; }
+        .integration p { margin:6px 0 12px 0; color:#444; }
+        .integration a.inline-link { color:#2e5d43; text-decoration:underline; font-weight:600; }
+        /* Nuevo: wrapper flotante con toggle + tarjeta colapsable */
+        .status-wrapper {
+          position: fixed;
+          left: 24px;
+          bottom: calc(24px + env(safe-area-inset-bottom));
+          right: auto;
+          z-index: 9999 !important;
+          display: flex !important;
+          align-items: flex-end;
+          gap: 12px;
+          pointer-events: auto;
+        }
+        .status-toggle {
+          width:56px; height:56px; border-radius:50%; background:#1e73e8; color:#fff; display:flex; align-items:center; justify-content:center;
+          box-shadow:0 10px 30px rgba(30,115,232,0.25); border: none; cursor: pointer; font-size:1.25rem;
+          z-index: 10000; line-height:0; pointer-events: auto;
+          border: 2px solid rgba(255,255,255,0.06);
+        }
+         /* asegurar tamaño del SVG interno */
+         .status-toggle svg { width: 24px; height: 24px; display:block; fill: #fff; }
+        .status-card {
+           width:320px; max-width: calc(100vw - 72px); background:#2e5d43; color:#fff; border-radius:12px; padding:12px 14px; text-align:left;
+           box-shadow:0 12px 30px rgba(46,93,67,0.18); transform-origin: left bottom; transition: transform 0.18s ease, opacity 0.18s ease;
+         }
+        /* animación puntual para localizar el icono al cargar */
+        @keyframes ch-pulse {
+          0% { transform: scale(1); }
+          50% { transform: scale(1.08); }
+          100% { transform: scale(1); }
+        }
+        .status-toggle.debug-pulse { animation: ch-pulse 1.1s ease; }
+
+         .status-card.collapsed { transform: scale(0.01); opacity: 0; pointer-events: none; }
+         .status-card.expanded { transform: scale(1); opacity: 1; pointer-events: auto; }
+         .status-card .sr-only { position:absolute; left:-9999px; top:auto; width:1px; height:1px; overflow:hidden; }
+          .status-pill { display:inline-block; padding:6px 10px; border-radius:999px; font-weight:700; margin-top:8px; }
+          .status-high { background:#8be58b; color:#0a2a09; }
+          .status-medium { background:#ffd166; color:#4a2f00; }
+          .status-low { background:#ff7b7b; color:#3b0000; }
+        @media (max-width:900px){
+          .integration-wrap{flex-direction:column;}
+          /* Centrar widget en móvil */
+          .status-wrapper { left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); justify-content: center; }
+           .status-card{ width: auto; min-width: 220px; }
+         }
+
+        /* Scroll suave para anclas internas */
+        html { scroll-behavior: smooth; }
+
+        /* Añadido: botones rápidos al inicio para Autogestión / Administrador */
+        .top-actions {
+          display:flex;
+          justify-content:flex-end;
+          gap:10px;
+          padding:10px 20px;
+          position:relative;
+          z-index:1200;
+        }
+        .top-actions a {
+          display:inline-flex;
+          align-items:center;
+          gap:8px;
+          padding:8px 12px;
+          border-radius:8px;
+          text-decoration:none;
+          font-weight:700;
+          font-size:0.95rem;
+          color:#ffffff;
+          background:rgba(0,0,0,0.18);
+          border:1px solid rgba(255,255,255,0.08);
+        }
+        /* Reemplazar la regla .top-actions a.admin para que tenga EL MISMO estilo que el botón Autogestión */
+        .top-actions a.admin {
+          /* mismo estilo que .top-actions a */
+          display:inline-flex;
+          align-items:center;
+          gap:8px;
+          padding:8px 12px;
+          border-radius:8px;
+          text-decoration:none;
+          font-weight:700;
+          font-size:0.95rem;
+          color:#ffffff;
+          background:rgba(0,0,0,0.18);
+          border:1px solid rgba(255,255,255,0.08);
+        }
+        @media(max-width:600px){
+          .top-actions{ justify-content:center; padding:8px; }
+          .top-actions a{ padding:7px 10px; font-size:0.9rem; }
+        }
+
+        /* Añadido: estilos para cabecera / menú principal */
+        .site-header {
+          background: rgba(255,255,255,0.95);
+          border-bottom: 1px solid #e9e9e9;
+          position: sticky;
+          top: 0;
+          z-index: 1300;
+          backdrop-filter: blur(6px);
+        }
+        .site-header .container { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 20px; }
+        .site-brand { font-weight:800; color:#2e5d43; text-decoration:none; font-size:1.05rem; display:inline-flex; align-items:center; gap:10px; }
+        .main-nav { display:flex; gap:14px; align-items:center; }
+        .main-nav a {
+          color:#33403f;
+          text-decoration:none;
+          padding:8px 10px;
+          border-radius:8px;
+          font-weight:700;
+        }
+        .main-nav a:hover, .main-nav a:focus { background:#f0f6f2; color:#2e5d43; outline: none; }
+
+        /* Añadido: estilos para botones de acción en la cabecera */
+        .header-right { display:flex; align-items:center; gap:12px; }
+        .action-btn {
+          display:inline-flex;
+          align-items:center;
+          gap:8px;
+          padding:8px 12px;
+          border-radius:8px;
+          text-decoration:none;
+          font-weight:700;
+          font-size:0.95rem;
+          color:#ffffff;
+          background:rgba(0,0,0,0.18);
+          border:1px solid rgba(255,255,255,0.08);
+        }
+        .action-btn.admin {
+          display:inline-flex;
+          align-items:center;
+          gap:8px;
+          padding:8px 12px;
+          border-radius:8px;
+          text-decoration:none;
+          font-weight:700;
+          font-size:0.95rem;
+          color:#ffffff;
+          background:rgba(0,0,0,0.18);
+          border:1px solid rgba(255,255,255,0.08);
+        }
+
+        @media (max-width:720px){
+          .main-nav { gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+          .site-header .container { padding:8px 12px; }
+        }
+        @media(max-width:600px){
+          .header-right{ gap:8px; }
+          .action-btn{ padding:7px 10px; font-size:0.9rem; }
+        }
+
+        /* Mejorar visibilidad del icono de Instagram en el footer */
+        .footer-social {
+          display:flex;
+          justify-content:center;
+          align-items:center;
+          gap:10px;
+        }
+        .footer-social a {
+          display:inline-flex;
+          align-items:center;
+          justify-content:center;
+          width:48px;
+          height:48px;
+          border-radius:10px;
+          background:#2e5d43; /* color de marca para contraste */
+          box-shadow: 0 6px 18px rgba(46,93,67,0.25);
+          transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+          border: 2px solid rgba(255,255,255,0.06);
+          text-decoration:none;
+        }
+        .footer-social a:hover { transform: translateY(-3px) scale(1.04); box-shadow: 0 10px 26px rgba(46,93,67,0.30); }
+        .footer-social a:focus { outline: 3px solid rgba(46,93,67,0.18); outline-offset: 3px; }
+
+        /* Forzar fill del SVG a blanco y tamaño mayor */
+        .footer-social a svg { width:26px; height:26px; display:block; }
+        .footer-social a svg path, .footer-social a svg circle, .footer-social a svg rect { fill: #ffffff !important; }
+
+    </style>
+</head>
+<body>
+  <!-- Changed: Cabecera principal con menú + acciones integradas -->
+  <header class="site-header" role="banner" aria-label="Cabecera principal">
+    <div class="container">
+      <a href="index.html" class="site-brand" aria-label="Casa & Huella - Inicio">
+        <!-- pequeño icono inline para marca -->
+        <svg width="26" height="26" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><g fill="#2e5d43"><circle cx="20" cy="20" r="8"/><circle cx="44" cy="20" r="8"/><circle cx="32" cy="12" r="7"/><ellipse cx="32" cy="38" rx="18" ry="12"/></g></svg>
+        Casa & Huella
+      </a>
+
+      <div class="header-right">
+        <!-- Botón hamburguesa (visible en móvil) -->
+        <button id="hamburger-btn" class="hamburger-btn" aria-expanded="false" aria-controls="mobile-nav-panel" aria-label="Abrir menú">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18M3 12h18M3 18h18" stroke="#33403f" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </button>
+
+        <nav class="main-nav" role="navigation" aria-label="Menú principal">
+          <a href="nosotros.html">Nosotros</a>
+          <a href="servicios.html">Servicios</a>
+          <a href="preguntas-frecuentes.html">Preguntas Frecuentes</a>
+          <a href="tarifas.html">Tarifas</a>
+          <a href="disponibilidad.html">Disponibilidad</a>
+        </nav>
+
+        <!-- botones de Autogestión / Administrador (escritorio) -->
+        <a href="autogestion.html" id="autogestion-link-top" class="action-btn" title="Autogestión" role="button">Autogestión</a>
+        <a href="admin.html" id="admin-link-top" class="action-btn admin" title="Administrador" role="button">Administrador</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Nuevo: panel móvil (aparece al abrir hamburguesa). Usa data-action para comportamientos -->
+  <div id="mobile-nav-panel" class="mobile-nav-panel" aria-hidden="true" role="dialog" aria-label="Menú móvil">
+    <button id="mobile-close-btn" class="mobile-close-btn" aria-label="Cerrar menú">✕</button>
+    <nav role="navigation" aria-label="Menú principal móvil">
+      <a href="nosotros.html">Nosotros</a>
+      <a href="servicios.html">Servicios</a>
+      <a href="preguntas-frecuentes.html">Preguntas Frecuentes</a>
+      <a href="tarifas.html">Tarifas</a>
+      <a href="disponibilidad.html">Disponibilidad</a>
+    </nav>
+    <div class="mobile-actions" role="toolbar" aria-label="Acciones rápidas">
+      <a href="#" data-action="autogestion">Autogestión</a>
+      <a href="#" data-action="admin">Administrador</a>
+    </div>
+  </div>
+
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <h1>Tu hogar y tus mascotas en las mejores manos.<br>Seguridad y cuidado.</h1>
+        <p>Cuidado exclusivo en barrios cerrados de Zona Sur, Córdoba.</p>
+        <!-- Changed: botón ahora abre modal -->
+        <button id="open-contact" class="cta-btn" type="button">Reservar Entrevista Sin Cargo</button>
+    </div>
+</section>
+<!-- Social Proof -->
+<div class="social-proof">
+    <span>Barrios de zona Sur de Cordoba</span>
+    <br>
+    <small>Especialista en acompañamiento de los mimados de la casa.</small>
+</div>
+<!-- Diferencial Técnico -->
+<section id="tecnologia" class="tech-diff container">
+    <h2 style="text-align:center; color:#2e5d43; margin-bottom:24px;">Cuidado con Respaldo Tecnológico</h2>
+    <div class="tech-grid">
+        <div class="tech-card">
+            <i class="fa-solid fa-camera"></i>
+            <h3>Reportes Visuales Diarios</h3>
+            <p>Vía WhatsApp/Web.</p>
+        </div>
+    </div>
+</section>
+<!-- Planes de Servicio -->
+<section id="planes" class="pricing container">
+    <h2 style="text-align:center; color:#2e5d43; margin-bottom:24px;">Planes de Servicio</h2>
+    <div class="pricing-grid">
+        <div class="pricing-card">
+            <h4>Plan Esencial</h4>
+            <ul>
+                <li>Visitas periódicas</li>
+                <li>Alimento mascotas</li>
+                <li>Cuidado de plantas básicas</li>
+            </ul>
+        </div>
+        <div class="pricing-card">
+            <h4>Plan Premium</h4>
+            <ul>
+                <li>Acompañamiento constante</li>
+                <li>Traslado en Nissan Frontier</li>
+                <li>Servicios VIP</li>
+            </ul>
+        </div>
+    </div>
+</section>
+<!-- Proceso -->
+<section id="servicios" class="process container">
+    <h2 style="text-align:center; color:#2e5d43; margin-bottom:24px;">Cómo Trabajamos</h2>
+    <div class="process-steps">
+        <div class="step">
+            <h5>Entrevista</h5>
+            <p>Nos conocemos y relevamos la casa.</p>
+        </div>
+        <div class="step">
+            <h5>Disfrute</h5>
+            <p>Te vas de viaje, nosotros nos ocupamos.</p>
+        </div>
+    </div>
+</section>
+<!-- Nuevo: Integración de formulario + Estado del Sistema -->
+<section class="container" id="estado-sistema" style="margin-top:18px; margin-bottom:18px;">
+  <div class="integration-wrap" style="justify-content:center;">
+    <!-- placeholder: la tarjeta real es flotante y se inserta más abajo -->
+    <div style="width:320px; max-width:100%; height:1px;"></div>
+  </div>
+</section>
+<!-- Footer -->
+<footer>
+    <div class="footer-social">
+    <a href="https://instagram.com/casayhuella" target="_blank" rel="noopener noreferrer" aria-label="Instagram Casa & Huella">
+      <!-- Inline SVG Instagram (simple) -->
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+        <path fill="#2e5d43" d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm5 6.2A3.8 3.8 0 1 0 15.8 12 3.8 3.8 0 0 0 12 8.2zm6.4-2a1.12 1.12 0 1 0 1.12 1.12A1.12 1.12 0 0 0 18.4 6.2zM12 9.6A2.4 2.4 0 1 1 9.6 12 2.4 2.4 0 0 1 12 9.6z"/>
+      </svg>
+    </a>
+    </div>
+    <div class="footer-coverage">
+        Zona de Cobertura: Cañuelas, La Cascada, Manantiales, Valle Cercano, Córdoba Capital
+    </div>
+    <div style="margin-top:10px;">Desarrollado con ❤️ en Córdoba Capital.</div>
+</footer>
+<!-- WhatsApp Floating Button (único, esquina inferior izquierda) -->
+<a href="https://wa.me/5493513256711" class="whatsapp-btn" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Casa & Huella" title="WhatsApp Casa & Huella">
+  <!-- Inline SVG WhatsApp (blanco sobre botón verde) -->
+  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" role="img" width="28" height="28" fill="#ffffff">
+    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.472-.149-.672.15-.198.297-.768.966-.942 1.164-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.447-.52.149-.173.198-.298.298-.497.099-.198.05-.372-.025-.521-.074-.148-.672-1.612-.92-2.206-.242-.579-.487-.5-.672-.51l-.573-.01c-.198 0-.52.074-.793.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.096 3.2 5.076 4.487 0 0 .252.106.452.159.198.054.397.046.546.028.173-.02 1.758-.718 2.006-1.413.248-.695.248-1.29.173-1.413-.074-.122-.272-.198-.57-.347z"/>
+    <path d="M12.004 2C6.477 2 2 6.477 2 12.005c0 1.996.52 3.856 1.427 5.505L2 22l4.69-1.226A9.99 9.99 0 0 0 12.004 22C17.53 22 22 17.523 22 12.005S17.53 2 12.004 2zm0 18.05c-1.48 0-2.93-.397-4.22-1.146l-.302-.172-2.786.728.742-2.713-.197-.308A7.998 7.998 0 0 1 4 12.005C4 7.584 7.582 4 12.004 4S20 7.584 20 12.005 16.426 20.05 12.004 20.05z"/>
+  </svg>
+</a>
+
+<!-- Added: Contact modal -->
+<div id="contact-modal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true">
+  <div class="modal" role="document" aria-labelledby="modal-title">
+    <h3 id="modal-title">Reservar Entrevista</h3>
+    <form id="contact-form">
+      <div class="form-row">
+        <div style="flex:1">
+          <label for="contact-name">Nombre</label>
+          <input id="contact-name" name="name" type="text" required placeholder="Tu nombre">
+        </div>
+        <div style="flex:1">
+          <label for="contact-email">Email</label>
+          <input id="contact-email" name="email" type="email" required placeholder="tu@ejemplo.com">
+        </div>
+      </div>
+      <div style="margin-bottom:10px;">
+        <label for="contact-phone">Teléfono</label>
+        <input id="contact-phone" name="phone" type="text" placeholder="+54 9 351 ...">
+      </div>
+      <div>
+        <label for="contact-message">Mensaje</label>
+        <textarea id="contact-message" name="message" placeholder="Breve descripción / Fechas / Preguntas"></textarea>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn-secondary" id="cancel-contact">Cancelar</button>
+        <button type="submit" class="btn-primary" id="send-contact">Enviar correo</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Changed: Modal script -> mejor manejo de errores y captura para compartir -->
+<script>
+  (function(){
+    const modalWrap = document.getElementById('contact-modal');
+    const openBtn = document.getElementById('open-contact');
+    const cancelBtn = document.getElementById('cancel-contact');
+    const form = document.getElementById('contact-form');
+    const sendBtn = document.getElementById('send-contact');
+
+    function openModal(){
+      modalWrap.classList.add('show');
+      modalWrap.setAttribute('aria-hidden','false');
+      document.getElementById('contact-name').focus();
+    }
+    function closeModal(){
+      modalWrap.classList.remove('show');
+      modalWrap.setAttribute('aria-hidden','true');
+    }
+
+    openBtn.addEventListener('click', openModal);
+    cancelBtn.addEventListener('click', closeModal);
+    modalWrap.addEventListener('click', function(e){
+      if (e.target === modalWrap) closeModal();
+    });
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape') closeModal();
+    });
+
+    // Construye texto de diagnóstico y copia/descarga para que el usuario lo comparta
+    function captureAndShareError(err, formSnapshot) {
+      const timestamp = new Date().toISOString();
+
+     // Si la respuesta cruda incluye código PHP, añadir diagnóstico útil
+     let serverNote = '';
+     const raw = (err && err.raw) ? String(err.raw).trim() : '';
+     if (raw.startsWith('<?php')) {
+       serverNote = [
+         'DIAGNÓSTICO DEL SERVIDOR:',
+         '  Parece que el servidor está devolviendo el código PHP en bruto en lugar de ejecutarlo.',
+         '  Esto significa que no estás usando un servidor con PHP activo (p. ej. estás abriendo el archivo desde el preview del IDE o como file://).',
+         '',
+         'SOLUCIONES RÁPIDAS:',
+         '  - Ejecutar el servidor PHP integrado (desde la carpeta C:\\Aldo\\DesarrollosLovar\\Casa-Huella):',
+         '      Abra una terminal y ejecute: php -S localhost:8000',
+         '      Luego abra en el navegador: http://localhost:8000/index.html',
+         '  - O desplegar los archivos en un hosting o servidor (Apache/Nginx) con soporte PHP.',
+         '  - Asegurarse de que contact-send.php está en la misma carpeta y se solicita vía HTTP (http://...), no vía file:// ni preview del editor.',
+         ''
+       ].join('\n');
+     }
+
+      const details = [
+        'Timestamp: ' + timestamp,
+        'URL: ' + window.location.href,
+        'UserAgent: ' + (navigator.userAgent || 'n/a'),
+        '',
+        'Formulario (snapshot):',
+        '  Nombre: ' + (formSnapshot.name || ''),
+        '  Email: ' + (formSnapshot.email || ''),
+        '  Teléfono: ' + (formSnapshot.phone || ''),
+        '  Mensaje: ' + (formSnapshot.message || ''),
+        '',
+        'Error (cliente):',
+        typeof err === 'string' ? err : (err && err.message ? err.message : JSON.stringify(err)),
+        '',
+        'Detalles crudos (si los hay):',
+        (err && err.raw) ? err.raw : '(no hay respuesta cruda)'
+      ].join('\n');
+
+     // Prepend server note if aplicable
+     const finalDetails = serverNote ? (serverNote + '\n' + details) : details;
+
+     // Intentar copiar al portapapeles
+     if (navigator.clipboard && navigator.clipboard.writeText) {
+       navigator.clipboard.writeText(finalDetails).then(function(){
+         alert('Se copió el reporte del error al portapapeles. Pégalo en el mensaje para enviármelo.');
+       }).catch(function(){
+         // fallback a prompt si clipboard falla
+         const manual = window.prompt('No se pudo copiar automáticamente. Copia manualmente el texto de abajo:', finalDetails);
+         if (manual === null) {
+           // el usuario canceló; ofrecer descarga
+           downloadErrorFile(finalDetails);
+         }
+       }).finally(() => {
+         // también ofrecer descarga automática (útil para adjuntar)
+         try { downloadErrorFile(finalDetails); } catch(e) {}
+       });
+     } else {
+       // sin API de clipboard -> prompt con texto
+       const manual = window.prompt('Copia el siguiente texto y pégalo en el mensaje:', finalDetails);
+       if (manual === null) downloadErrorFile(finalDetails);
+     }
+    }
+
+    function downloadErrorFile(text) {
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const filename = 'contact-error-' + Date.now() + '.txt';
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        URL.revokeObjectURL(a.href);
+        a.remove();
+      }, 1000);
+      alert('Se generó un archivo .txt con el detalle del error. Adjuntalo si puedes.');
+    }
+
+    // Reemplazado: preflight check mejorado
+    async function preflightCheck() {
+      try {
+        const resp = await fetch('contact-send.php', { method: 'GET', cache: 'no-store' });
+        const text = await resp.text();
+        const trimmed = text ? text.trim() : '';
+
+        // Si el servidor devuelve código PHP en bruto -> claramente no está procesando PHP
+        if (trimmed.startsWith('<?php')) {
+          const instr = [
+            'Se detectó que contact-send.php se está devolviendo como código PHP en bruto.',
+            'Esto significa que no estás usando un servidor PHP para ejecutar el archivo.',
+            '',
+            'Pasos rápidos (desde la carpeta C:\\Aldo\\DesarrollosLovar\\Casa-Huella):',
+            '  1) Abra una terminal en esa carpeta.',
+            '  2) Ejecute: php -S localhost:8000',
+            '  3) Abra en el navegador: http://localhost:8000/index.html',
+            '',
+            'O despliegue los archivos en un hosting/servidor (Apache/Nginx) con PHP habilitado.'
+          ].join('\n');
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(instr);
+              alert('Detectado código PHP crudo. Instrucciones copiadas al portapapeles. Abra una terminal y péguelo.');
+            } else {
+              alert(instr);
+            }
+          } catch (err) {
+            alert(instr);
+          }
+          return false;
+        }
+
+        // Si el recurso responde OK (200) o responde NO_OK pero no devuelve PHP crudo (ej. 405 porque método GET no permitido),
+        // asumimos que PHP está siendo procesado y que contact-send.php existe.
+        if (resp.ok || resp.status === 405) {
+          return true;
+        }
+
+        alert('No se pudo acceder a contact-send.php (HTTP ' + resp.status + '). Asegúrate que existe en la misma carpeta y estás usando un servidor HTTP con PHP.');
+        return false;
+      } catch (err) {
+        alert('Error comprobando contact-send.php: ' + (err && err.message ? err.message : err));
+        return false;
+      }
+    }
+
+    form.addEventListener('submit', async function(e){
+      e.preventDefault();
+
+      const name = document.getElementById('contact-name').value.trim();
+      const email = document.getElementById('contact-email').value.trim();
+      const phone = document.getElementById('contact-phone').value.trim();
+      const message = document.getElementById('contact-message').value.trim();
+
+      if (!name || !email) {
+        alert('Por favor complete al menos Nombre y Email.');
+        return;
+      }
+
+      // run preflight; if fails, abort
+      sendBtn.disabled = true;
+      sendBtn.textContent = 'Comprobando...';
+      const ok = await preflightCheck();
+      if (!ok) {
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'Enviar correo';
+        return;
+      }
+
+      // continue with actual send
+      sendBtn.textContent = 'Enviando...';
+
+      const data = new FormData();
+      data.append('name', name);
+      data.append('email', email);
+      data.append('phone', phone);
+      data.append('message', message);
+
+      fetch('contact-send.php', {
+        method: 'POST',
+        body: data,
+        credentials: 'same-origin',
+        headers: { 'Accept': 'application/json' }
+      })
+      .then(async response => {
+        const text = await response.text();
+        let json = null;
+        if (text) {
+          try { json = JSON.parse(text); } catch (err) {
+            const errObj = { message: 'Respuesta inválida del servidor', raw: text, status: response.status };
+            throw errObj;
+          }
+        }
+        if (!response.ok) {
+          const msg = (json && json.message) ? json.message : `HTTP ${response.status}`;
+          throw { message: msg, raw: text, status: response.status };
+        }
+        return json;
+      })
+      .then(json => {
+        if (json && json.success) {
+          alert('Mensaje enviado correctamente. Gracias, nos pondremos en contacto.');
+          form.reset();
+          closeModal();
+        } else {
+          throw { message: (json && json.message) ? json.message : 'Error desconocido', raw: JSON.stringify(json) };
+        }
+      })
+      .catch(err => {
+        console.error('Contact send error:', err);
+        const snapshot = { name, email, phone, message };
+        captureAndShareError(err, snapshot);
+        alert('Ocurrió un error al enviar. Se creó un reporte que puedes copiar o descargar y enviármelo.');
+      })
+      .finally(() => {
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'Enviar correo';
+      });
+    });
+
+    // Footer anchors: smooth scroll / abrir modal en Contacto
+    document.addEventListener('DOMContentLoaded', function(){
+      const footerLinks = document.querySelectorAll('footer .footer-links a[href^="#"]');
+      footerLinks.forEach(a => {
+        a.addEventListener('click', function(ev){
+          ev.preventDefault();
+          const hash = (a.getAttribute('href') || '').trim();
+          if (!hash) return;
+          if (hash === '#contacto') {
+            // abrir modal de contacto
+            openModal();
+            // opcional: mover foco al primer campo
+            setTimeout(() => document.getElementById('contact-name').focus(), 300);
+            return;
+          }
+          // scroll al elemento si existe
+          const target = document.querySelector(hash);
+          if (target) {
+            target.focus({preventScroll:true});
+            target.scrollIntoView({behavior:'smooth', block:'start'});
+            // asegurar foco tras el scroll
+            setTimeout(() => { try { target.setAttribute('tabindex','-1'); target.focus(); } catch(e){} }, 500);
+          } else {
+            // fallback: navegar al hash (puede ser útil si la sección está en otra página)
+            window.location.hash = hash;
+          }
+        });
+      });
+    });
+  })();
+</script>
+
+<!-- Eliminado: script de inicialización del widget de estado -->
+
+<!-- Eliminado: widget de estado (status-wrapper, status-toggle, status-card) -->
+
+<!-- Added: Autogestión modal + sección cliente -->
+<style>
+/* ...existing code... */
+
+/* Autogestión: modal + cliente */
+.auth-modal-backdrop { position: fixed; inset:0; background: rgba(0,0,0,0.5); display:none; align-items:center; justify-content:center; z-index:12050; }
+.auth-modal { background:#fff; border-radius:10px; padding:18px; width:94%; max-width:420px; box-shadow:0 12px 30px rgba(0,0,0,0.2); }
+.auth-modal h3 { margin:0 0 12px 0; color:#2e5d43; }
+.auth-row { display:flex; gap:8px; margin-bottom:10px; }
+.auth-modal input[type="email"], .auth-modal input[type="password"] { width:100%; padding:10px; border-radius:8px; border:1px solid #ddd; }
+.auth-actions { display:flex; gap:8px; justify-content:flex-end; margin-top:10px; }
+
+#autogestion { display:none; padding:24px 20px; background: linear-gradient(180deg,#fff,#f7faf6); margin-bottom:20px; border-radius:10px; max-width:1100px; margin-left:auto; margin-right:auto; }
+.autogest-header { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; }
+.autogest-welcome { font-weight:700; color:#2e5d43; }
+.autogest-tabs { display:flex; gap:10px; margin-bottom:12px; }
+.tab-btn { background:#fff; border:1px solid #e6e6e6; padding:8px 12px; border-radius:8px; cursor:pointer; }
+.tab-btn.active { background:#2e5d43; color:#fff; border-color:#2e5d43; }
+
+.autogest-body { display:flex; gap:20px; flex-wrap:wrap; }
+.gallery { flex:1 1 420px; background:#fff; padding:12px; border-radius:10px; box-shadow:0 6px 18px rgba(0,0,0,0.06); }
+.reports { width:320px; min-width:280px; background:#fff; padding:12px; border-radius:10px; box-shadow:0 6px 18px rgba(0,0,0,0.06); }
+
+.gallery-grid { display:grid; grid-template-columns: repeat(auto-fill,minmax(120px,1fr)); gap:8px; }
+.gallery-item { position:relative; overflow:hidden; border-radius:8px; background:#f0f0f0; }
+.gallery-item img { width:100%; height:100%; object-fit:cover; display:block; }
+.gallery-item .del { position:absolute; top:6px; right:6px; background:rgba(0,0,0,0.45); color:#fff; border-radius:6px; padding:4px; cursor:pointer; font-size:0.85rem; }
+
+.reports-list { display:flex; flex-direction:column; gap:8px; }
+.report-item { background:#fafafa; padding:10px; border-radius:8px; border:1px solid #eee; }
+.small-muted { font-size:0.85rem; color:#666; }
+
+@media (max-width:900px){ #autogestion{ padding:16px; } .autogest-body{ flex-direction:column; } .reports{ width:100%; } }
+</style>
+
+<!-- Auth modal -->
+<div id="auth-modal" class="auth-modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true">
+  <div class="auth-modal" role="document" aria-labelledby="auth-title">
+    <h3 id="auth-title">Autogestión - Iniciar sesión</h3>
+    <div>
+      <label for="auth-email">Email</label>
+      <input id="auth-email" type="email" placeholder="tu@ejemplo.com" required>
+    </div>
+    <div style="margin-top:8px;">
+      <label for="auth-pass">Contraseña</label>
+      <input id="auth-pass" type="password" placeholder="Contraseña" required>
+    </div>
+    <div class="auth-actions" style="margin-top:12px;">
+      <button id="auth-change-pass" class="btn-secondary" type="button">Cambiar contraseña</button>
+      <button id="auth-admin-reset" class="btn-secondary" type="button" style="display:none;">Reset cliente (Admin)</button>
+      <button id="auth-cancel" class="btn-secondary" type="button">Cancelar</button>
+      <button id="auth-submit" class="btn-primary" type="button">Ingresar</button>
+    </div>
+    <div style="margin-top:10px; font-size:0.9rem; color:#666;">
+      Contraseñas seguras con hash en servidor. Cambio por autogestión y reseteo por administrador habilitados.
+    </div>
+  </div>
+</div>
+
+<!-- Autogestión protected section -->
+<!-- Added: Autogestión script -->
+<script>
+(function(){
+  // Helpers
+  function qs(id){ return document.getElementById(id); }
+  function saveJSON(k,v){ localStorage.setItem(k, JSON.stringify(v)); }
+  function loadJSON(k, fallback){ try{ const v=JSON.parse(localStorage.getItem(k)); return v||fallback; }catch(e){ return fallback; } }
+
+  // Elements
+  const authModal = qs('auth-modal');
+  const authEmail = qs('auth-email');
+  const authPass = qs('auth-pass');
+  const authSubmit = qs('auth-submit');
+  const authCancel = qs('auth-cancel');
+
+  const autogestion = qs('autogestion');
+  const openLoginBtn = qs('autogest-open-login');
+  const logoutBtn = qs('autogest-logout');
+  const welcome = qs('autogest-welcome');
+  const sub = qs('autogest-sub');
+
+  const galleryUpload = qs('gallery-upload');
+  const galleryGrid = qs('gallery-grid');
+
+  const reportAdd = qs('report-add');
+  const reportTitle = qs('report-title');
+  const reportText = qs('report-text');
+  const reportsList = qs('reports-list');
+
+  const autogestLink = qs('autogestion-link');
+
+  // State keys
+  const USER_KEY = 'ch_user';
+  const PHOTOS_KEY = 'ch_photos';
+  const REPORTS_KEY = 'ch_reports';
+
+  // UI helpers
+  function showAuthModal(){ authModal.style.display='flex'; authModal.setAttribute('aria-hidden','false'); authEmail.focus(); }
+  function closeAuthModal(){ authModal.style.display='none'; authModal.setAttribute('aria-hidden','true'); }
+
+  // renderClientArea ahora intenta verificar sesión en servidor y cae en fallback localStorage
+  async function renderClientArea(){
+    // Primero intentar verificar sesión en servidor
+    try {
+      const resp = await fetch('auth-verify.php', { method: 'GET', credentials: 'include', cache: 'no-store' });
+      if (resp.ok) {
+        const json = await resp.json();
+        if (json && json.success && json.user) {
+          // sesión servidor activa
+          autogestion.style.display='block';
+          autogestion.setAttribute('aria-hidden','false');
+          openLoginBtn.style.display='none';
+          logoutBtn.style.display='inline-block';
+          welcome.textContent = 'Hola, ' + (json.user.email || 'cliente');
+          sub.textContent = 'Accediste a tu espacio privado (sesión servidor).';
+          renderGallery();
+          renderReports();
+          try { autogestion.scrollIntoView({behavior:'smooth', block:'start'}); } catch(e){}
+          return;
+        }
+      }
+    } catch (e) {
+      // fallo de red o endpoint no disponible -> seguimos a fallback
+      console.warn('auth-verify fallo, usando fallback local:', e);
+    }
+
+    // Fallback local (modo demo con localStorage)
+    const user = loadJSON(USER_KEY, null);
+    if (!user) {
+      autogestion.style.display='none';
+      autogestion.setAttribute('aria-hidden','true');
+      openLoginBtn.style.display='inline-block';
+      logoutBtn.style.display='none';
+      welcome.textContent = 'Bienvenido';
+      sub.textContent = 'Accede para ver fotos y reportes.';
+      return;
+    }
+    // Authenticated (fallback)
+    autogestion.style.display='block';
+    autogestion.setAttribute('aria-hidden','false');
+    openLoginBtn.style.display='none';
+    logoutBtn.style.display='inline-block';
+    welcome.textContent = 'Hola, ' + (user.email || 'cliente');
+    sub.textContent = 'Accediste a tu espacio privado (modo local).';
+    renderGallery();
+    renderReports();
+    try { autogestion.scrollIntoView({behavior:'smooth', block:'start'}); } catch(e){}
+  }
+
+  // Reemplazo del listener de authSubmit para respetar destino (admin / autogestion)
+  authSubmit.addEventListener('click', async function(){
+     const email = authEmail.value.trim();
+     const pass = authPass.value.trim();
+     if (!email || !pass) { alert('Complete email y contraseña.'); return; }
+
+     const target = (window.CasaHuella && window.CasaHuella.authTarget) ? window.CasaHuella.authTarget : 'autogestion';
+
+     try {
+       const resp = await fetch('auth.php', {
+         method: 'POST',
+         credentials: 'include',
+         headers: { 'Accept': 'application/json' },
+         body: new URLSearchParams({ action: 'login', email: email, password: pass })
+       });
+
+       const text = await resp.text();
+       let json = null;
+       try { json = text ? JSON.parse(text) : null; } catch(e) {}
+
+       if (!(resp.ok && json && json.success)) {
+         alert((json && json.message) ? json.message : 'Credenciales inválidas');
+         return;
+       }
+
+       // NUEVO: bloquear acceso admin si el rol no es admin
+       if (target === 'admin' && (!json.user || json.user.role !== 'admin')) {
+         alert('La cuenta autenticada no tiene permisos de administrador.');
+         try { await fetch('logout.php', { method:'GET', credentials:'include', cache:'no-store' }); } catch(e){}
+         return;
+       }
+
+      // Guardar ch_user en localStorage para fallback en autogestion y preparar redirect
+      try {
+        const u = json.user || {};
+        const uEmail = u.email || email;
+        const uFolder = u.folder || (uEmail ? uEmail.replace(/[@.]/g,'-').toLowerCase() : null);
+        if (uEmail) {
+          localStorage.setItem('ch_user', JSON.stringify({ email: uEmail, folder: uFolder, saved_at: new Date().toISOString() }));
+        }
+        closeAuthModal();
+        if (window.CasaHuella) delete window.CasaHuella.authTarget;
+        if (target === 'admin') {
+          window.location.href = 'admin.html';
+        } else {
+          const url = 'autogestion.html' + (uFolder ? ('?folder=' + encodeURIComponent(uFolder)) : '');
+          window.location.href = url;
+        }
+        return;
+      } catch(e) {
+        // en caso de error con localStorage, seguir con la redirección simple
+        closeAuthModal();
+        if (window.CasaHuella) delete window.CasaHuella.authTarget;
+        window.location.href = (target === 'admin') ? 'admin.html' : 'autogestion.html';
+        return;
+      }
+     } catch (e) {
+       if (!ALLOW_LOCAL_AUTH_FALLBACK) {
+         alert('No se pudo conectar con el servidor de autenticación.');
+         return;
+       }
+       // ...existing fallback local code (solo si ALLOW_LOCAL_AUTH_FALLBACK=true)...
+     }
+});
+
+   authCancel.addEventListener('click', closeAuthModal);
+   authModal.addEventListener('click', function(e){ if (e.target === authModal) closeAuthModal(); });
+   document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeAuthModal(); });
+
+   // open login from header/footer
+   openLoginBtn.addEventListener('click', showAuthModal);
+  autogestLink.addEventListener('click', async function(ev){
+    ev.preventDefault();
+    // comprobar sesión servidor; si está, navegar directamente
+    try {
+      const resp = await fetch('auth-verify.php', { method: 'GET', credentials: 'include', cache: 'no-store' });
+      if (resp.ok) {
+        window.location.href = 'autogestion.html';
+        return;
+      }
+    } catch (e) { /* ignore */ }
+    // fallback: si hay usuario local, navegar; si no, abrir modal de login
+    const user = loadJSON(USER_KEY, null);
+    if (user) {
+      window.location.href = 'autogestion.html';
+    } else {
+      showAuthModal();
+    }
+  });
+
+   logoutBtn.addEventListener('click', async function(){
+    // intentar cerrar sesión en servidor (si aplica)
+    try {
+      await fetch('logout.php', { method: 'GET', credentials: 'include', cache: 'no-store' });
+    } catch (e) {
+      console.warn('logout.php no disponible o fallo de red', e);
+    }
+    // limpieza local
+    localStorage.removeItem(USER_KEY);
+    renderClientArea();
+    alert('Sesión cerrada.');
+  });
+
+  // Gallery
+  function renderGallery(){
+    const photos = loadJSON(PHOTOS_KEY, []);
+    galleryGrid.innerHTML = '';
+    if (!photos.length) {
+      galleryGrid.innerHTML = '<div class="small-muted">No hay fotos cargadas.</div>';
+      return;
+    }
+    photos.forEach((p, idx) => {
+      const div = document.createElement('div'); div.className='gallery-item';
+      const img = document.createElement('img'); img.src = p.data; img.alt = p.name || 'Foto';
+      const del = document.createElement('button'); del.className='del'; del.title='Eliminar'; del.textContent='×';
+      del.addEventListener('click', function(e){ e.stopPropagation(); if (confirm('Eliminar foto?')) { removePhoto(idx); } });
+      div.appendChild(img); div.appendChild(del);
+      galleryGrid.appendChild(div);
+    });
+  }
+  function removePhoto(index){
+    const photos = loadJSON(PHOTOS_KEY, []);
+    photos.splice(index,1);
+    saveJSON(PHOTOS_KEY, photos);
+    renderGallery();
+  }
+  galleryUpload.addEventListener('change', function(e){
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    const photos = loadJSON(PHOTOS_KEY, []);
+    let readCount = 0;
+    files.forEach(file=>{
+      const reader = new FileReader();
+      reader.onload = function(ev){
+        photos.unshift({ name: file.name, data: ev.target.result, uploaded_at: new Date().toISOString() });
+        readCount++;
+        if (readCount === files.length) {
+          saveJSON(PHOTOS_KEY, photos);
+          renderGallery();
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+    // reset input
+    galleryUpload.value = '';
+  });
+
+  // Reports
+  function renderReports(){
+    const reports = loadJSON(REPORTS_KEY, []);
+    reportsList.innerHTML = '';
+    if (!reports.length) { reportsList.innerHTML = '<div class="small-muted">No hay reportes guardados.</div>'; return; }
+    reports.forEach((r, i)=>{
+      const d = document.createElement('div'); d.className='report-item';
+      d.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;"><strong>'+ (r.title || 'Sin título') +'</strong><button style="background:transparent;border:none;color:#c33;cursor:pointer" data-i="'+i+'">Eliminar</button></div>'
+                  + '<div style="margin-top:6px;">' + (r.text ? ('<div style="white-space:pre-wrap;">'+escapeHtml(r.text)+'</div>') : '') + '</div>'
+                  + '<div class="small-muted" style="margin-top:6px;">'+ new Date(r.created_at).toLocaleString() +'</div>';
+      reportsList.appendChild(d);
+      d.querySelector('button')?.addEventListener('click', function(){ if (confirm('Eliminar reporte?')) { removeReport(i); } });
+    });
+  }
+  function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function removeReport(i){
+    const reports = loadJSON(REPORTS_KEY, []);
+    reports.splice(i,1);
+    saveJSON(REPORTS_KEY, reports);
+    renderReports();
+  }
+  reportAdd.addEventListener('click', function(){
+    const title = reportTitle.value.trim();
+    const text = reportText.value.trim();
+    if (!title && !text) { alert('Complete título o descripción para el reporte.'); return; }
+    const reports = loadJSON(REPORTS_KEY, []);
+    reports.unshift({ title:title, text:text, created_at:new Date().toISOString() });
+    saveJSON(REPORTS_KEY, reports);
+    reportTitle.value=''; reportText.value='';
+    renderReports();
+    alert('Reporte guardado localmente.');
+  });
+
+  // Tabs
+  document.querySelectorAll('.tab-btn').forEach(btn=>{
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const tab = btn.getAttribute('data-tab');
+      if (tab === 'fotos'){ document.getElementById('gallery-panel').style.display='block'; document.getElementById('reports-panel').style.display='none'; }
+      else { document.getElementById('gallery-panel').style.display='block'; document.getElementById('reports-panel').style.display='block'; }
+    });
+  });
+
+  // Inicializar UI según sesión
+  document.addEventListener('DOMContentLoaded', function(){ renderClientArea(); });
+
+})();
+</script>
+
+<!-- Inserte esto justo antes del cierre </body> o al final de los scripts existentes -->
+<script>
+(function(){
+  const headerLink = document.getElementById('autogestion-link-top');
+  const footerLink = document.getElementById('autogestion-link');
+  const authModal = document.getElementById('auth-modal'); // modal ya presente en la página
+  const authEmail = document.getElementById('auth-email');
+
+  function openAuthModal(target){
+    // target: 'autogestion' | 'admin' (por defecto 'autogestion')
+    window.CasaHuella = window.CasaHuella || {};
+    window.CasaHuella.authTarget = target || 'autogestion';
+    if (!authModal) return;
+    authModal.style.display = 'flex';
+    authModal.setAttribute('aria-hidden','false');
+    try{ authEmail && authEmail.focus(); }catch(e){}
+  }
+
+  async function handleAutogestionClick(e){
+    if (e && e.preventDefault) e.preventDefault();
+    // 1) intentar verificar sesión en servidor
+    try {
+      const resp = await fetch('auth-verify.php', { method:'GET', credentials:'include', cache:'no-store' });
+      if (resp.ok) {
+        const j = await resp.json().catch(()=>null);
+        if (j && j.success) {
+          window.location.href = 'autogestion.html';
+          return;
+        }
+      }
+    } catch(err) {
+      // ignore y caemos a fallback local
+    }
+    // 2) fallback local: si existe ch_user navegamos
+    try {
+      const raw = localStorage.getItem('ch_user');
+      if (raw) {
+        const u = JSON.parse(raw);
+        if (u && (u.folder || u.email)) {
+          window.location.href = 'autogestion.html';
+          return;
+        }
+      }
+    } catch(e){}
+    // 3) si no hay sesión ni usuario local -> abrir modal de login en la página (target autogestion)
+    openAuthModal('autogestion');
+  }
+
+  if (headerLink) headerLink.addEventListener('click', handleAutogestionClick);
+  if (footerLink) footerLink.addEventListener('click', handleAutogestionClick);
+
+  // Reemplazado: manejo para el botón "Administrador" que replica la lógica de Autogestión
+  const adminHeader = document.getElementById('admin-link-top');
+  const adminFooter = document.getElementById('admin-link');
+
+  async function handleAdminClick(e){
+    if (e && e.preventDefault) e.preventDefault();
+    // 1) intentar verificar sesión en servidor
+    try {
+      const resp = await fetch('auth-verify.php', { method:'GET', credentials:'include', cache:'no-store' });
+      if (resp.ok) {
+        const j = await resp.json().catch(()=>null);
+        if (j && j.success && j.user && j.user.role === 'admin') {
+          window.location.href = 'admin.html';
+          return;
+        }
+      }
+    } catch(err) {}
+
+    // opcional: fallback local solo si está habilitado en login
+    openAuthModal('admin');
+  }
+
+  if (adminHeader) adminHeader.addEventListener('click', handleAdminClick);
+  if (adminFooter) adminFooter.addEventListener('click', handleAdminClick);
+
+})();
+</script>
+
+<!-- Ajustes adicionales: proteger listeners que referencian elementos del área "autogestion" -->
+<script>
+(function(){
+  // ...existing code...
+
+  // Ejemplo: proteger addEventListener que previamente asumían existencia de #autogestion-link
+  // (En el cuerpo principal ya se hace comprobación en varios puntos; aquí se añade protección extra
+  // para los listeners dentro del bloque de Autogestión y evitar errores si se quitan enlaces del footer).
+
+  // Referencias usadas en el bloque autogest (comprobar antes de usar)
+  function qs(id){ return document.getElementById(id); }
+  const openLoginBtn = qs('autogest-open-login');
+  const autogestLink = qs('autogestion-link'); // ahora puede no existir
+  const logoutBtn = qs('autogest-logout');
+  const galleryUpload = qs('gallery-upload');
+  const reportAdd = qs('report-add');
+
+  if (openLoginBtn) openLoginBtn.addEventListener('click', function(){ /* showAuthModal ya definido en otro bloque */ try{ window.CasaHuella && window.CasaHuella.authTarget && null; }catch(e){} });
+  if (autogestLink) {
+    autogestLink.addEventListener('click', async function(ev){
+      ev.preventDefault();
+      try {
+        const resp = await fetch('auth-verify.php', { method: 'GET', credentials: 'include', cache: 'no-store' });
+        if (resp.ok) {
+          window.location.href = 'autogestion.html';
+          return;
+        }
+      } catch (e) {}
+      const userRaw = localStorage.getItem('ch_user');
+      if (userRaw) { window.location.href = 'autogestion.html'; return; }
+      // abrir modal si no hay sesión
+      if (typeof window.openAuthModal === 'function') window.openAuthModal('autogestion');
+    });
+  }
+  if (logoutBtn) logoutBtn.addEventListener('click', async function(){
+    try { await fetch('logout.php', { method: 'GET', credentials: 'include', cache: 'no-store' }); } catch(e){}
+    localStorage.removeItem('ch_user');
+    alert('Sesión cerrada.');
+  });
+  if (galleryUpload) {
+    galleryUpload.addEventListener('change', function(e){ /* protected handler */ });
+  }
+  if (reportAdd) {
+    reportAdd.addEventListener('click', function(){ /* protected handler */ });
+  }
+
+  // ...existing code...
+})();
+</script>
+
+<!-- Reemplazar/Insertar: script robusto para controlar menú móvil (hamburguesa) -->
+<script>
+/* filepath: C:\Aldo\DesarrollosLovar\Casa-Huella\index.html
+   Este script usa delegación y protecciones para asegurar que el botón hamburguesa
+   abra/cierre el panel móvil incluso si otros scripts fallan o el orden de carga varía. */
+(function(){
+  try {
+    // referencias (se buscan dinámicamente para evitar fallos si no existen)
+    const SELECTORS = {
+      btn: '#hamburger-btn',
+      panel: '#mobile-nav-panel',
+      close: '#mobile-close-btn'
+    };
+
+    function qs(sel){ return document.querySelector(sel); }
+    function isOpen(panel){ return panel && panel.classList.contains('open'); }
+
+    function openPanel(panel, btn){
+      if (!panel) return;
+      panel.classList.add('open');
+      panel.setAttribute('aria-hidden','false');
+      if (btn) btn.setAttribute('aria-expanded','true');
+      // bloquear scroll de fondo
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+      // mover foco al primer enlace visible
+      const first = panel.querySelector('nav a, [data-action]');
+      if (first) first.focus();
+    }
+
+    function closePanel(panel, btn){
+      if (!panel) return;
+      panel.classList.remove('open');
+      panel.setAttribute('aria-hidden','true');
+      if (btn) btn.setAttribute('aria-expanded','false');
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+      if (btn) btn.focus();
+    }
+
+    // Handler delegador: captura clicks sobre el botón hamburguesa y enlaces del panel
+    document.addEventListener('click', function(ev){
+      try {
+        const btn = ev.target.closest(SELECTORS.btn);
+        if (btn) {
+          ev.preventDefault();
+          const panel = qs(SELECTORS.panel);
+          if (!panel) return;
+          if (isOpen(panel)) closePanel(panel, btn); else openPanel(panel, btn);
+          return;
+        }
+
+        const closeBtn = ev.target.closest(SELECTORS.close);
+        if (closeBtn) {
+          ev.preventDefault();
+          const panel = qs(SELECTORS.panel);
+          const btnRef = qs(SELECTORS.btn);
+          closePanel(panel, btnRef);
+          return;
+        }
+
+        // si clic en enlace dentro del panel -> cerrar el panel (dejamos que los enlaces naveguen)
+        const panelLink = ev.target.closest('#mobile-nav-panel nav a, #mobile-nav-panel [data-action]');
+        if (panelLink) {
+          // si es action (data-action), evitar navegación por defecto y delegar comportamiento
+          const action = panelLink.getAttribute('data-action');
+          const panel = qs(SELECTORS.panel);
+          const btnRef = qs(SELECTORS.btn);
+          // cerrar primero
+          closePanel(panel, btnRef);
+          if (action) {
+            // delegar a funciones existentes si están definidas (evitar duplicar lógica)
+            if (action === 'autogestion') {
+              const headerLink = document.getElementById('autogestion-link-top');
+              if (headerLink) { headerLink.click(); return; }
+              if (window.openAuthModal) { try{ window.openAuthModal('autogestion'); return; }catch(e){} }
+              window.location.href = 'autogestion.html';
+            } else if (action === 'admin') {
+              const adminHeader = document.getElementById('admin-link-top');
+              if (adminHeader) { adminHeader.click(); return; }
+              if (window.openAuthModal) { try{ window.openAuthModal('admin'); return; }catch(e){} }
+              window.location.href = 'admin.html';
+            }
+          }
+          // enlaces normales navegarán sin interferencia
+        }
+      } catch (innerErr) {
+        console.error('Menu mobile handler error:', innerErr);
+      }
+    }, false);
+
+    // Tecla Escape cierra panel si está abierto
+    document.addEventListener('keydown', function(e){
+      try {
+        if (e.key === 'Escape') {
+          const panel = qs(SELECTORS.panel);
+          const btn = qs(SELECTORS.btn);
+          if (panel && isOpen(panel)) closePanel(panel, btn);
+        }
+      } catch(err){ /* no crítico */ }
+    }, false);
+
+    // Resize: si se agranda la pantalla, asegurarse de cerrar panel móvil
+    window.addEventListener('resize', function(){
+      try {
+        const panel = qs(SELECTORS.panel);
+        const btn = qs(SELECTORS.btn);
+        if (!panel) return;
+        if (panel.classList.contains('open') && window.innerWidth > 720) {
+          closePanel(panel, btn);
+        }
+      } catch(err){ /* silencioso */ }
+    });
+
+    // Por seguridad: Exponer funciones para debugging/uso por otros scripts
+    window.CasaHuella = window.CasaHuella || {};
+    window.CasaHuella.openMobileMenu = function(){ const panel = qs(SELECTORS.panel); const btn = qs(SELECTORS.btn); openPanel(panel, btn); };
+    window.CasaHuella.closeMobileMenu = function(){ const panel = qs(SELECTORS.panel); const btn = qs(SELECTORS.btn); closePanel(panel, btn); };
+
+    // Log liviano para confirmar que el script está activo
+    console.log('Mobile menu controller initialized.');
+  } catch (e) {
+    // evitar romper otras partes si algo falla aquí
+    console.error('Mobile menu init failed:', e);
+  }
+})();
+</script>
+
+<!-- ...existing code... -->
+
+
